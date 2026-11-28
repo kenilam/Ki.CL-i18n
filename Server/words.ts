@@ -2,7 +2,7 @@ import { GoogleAuth } from 'google-auth-library';
 
 import { SOURCE } from './language.js';
 import { Locales, TranslationRuns, Translations } from './models.js';
-import { translateWithModel } from './translateWithModel.js';
+import { translateWithModel } from './translate-with-model.js';
 
 export type Locale = { tag: string; prompt?: string };
 export type Namespace = { namespace: string; fields: Map<string, string> };

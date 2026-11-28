@@ -4,12 +4,12 @@
  * what's missing, so none of this is part of a release.
  *
  * Run (MONGODB_DATABASE picks the database, as for the server):
- *   npx tsx Server/Scripts/translations.ts seed ../Ki.CL/App/locales
- *   npx tsx Server/Scripts/translations.ts diff ../Ki.CL/App/locales
- *   npx tsx Server/Scripts/translations.ts prune ../Ki.CL/App/locales
- *   npx tsx Server/Scripts/translations.ts drop resume
- *   npx tsx Server/Scripts/translations.ts translate [accept-language...]
- *   npx tsx Server/Scripts/translations.ts copy [accept-language...]
+ *   npx tsx Server/scripts/translations.ts seed ../Ki.CL/App/locales
+ *   npx tsx Server/scripts/translations.ts diff ../Ki.CL/App/locales
+ *   npx tsx Server/scripts/translations.ts prune ../Ki.CL/App/locales
+ *   npx tsx Server/scripts/translations.ts drop resume
+ *   npx tsx Server/scripts/translations.ts translate [accept-language...]
+ *   npx tsx Server/scripts/translations.ts copy [accept-language...]
  *
  * `seed` adds and changes strings and leaves the rest alone, so a page loaded
  * before a release still finds the keys it asks for. `prune` also removes what

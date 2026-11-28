@@ -2,10 +2,10 @@
  * The languages the site is translated into, one row of `locales` each.
  *
  * Run (MONGODB_DATABASE picks test or production, as for the server):
- *   npx tsx Server/Scripts/locales.ts list
- *   npx tsx Server/Scripts/locales.ts seed
- *   npx tsx Server/Scripts/locales.ts add it-CH "An optional note for the translation prompt."
- *   npx tsx Server/Scripts/locales.ts remove it-CH
+ *   npx tsx Server/scripts/locales.ts list
+ *   npx tsx Server/scripts/locales.ts seed
+ *   npx tsx Server/scripts/locales.ts add it-CH "An optional note for the translation prompt."
+ *   npx tsx Server/scripts/locales.ts remove it-CH
  *
  * `seed` writes the languages the site had before they moved to the database,
  * and leaves any other row alone. `add` makes a language part of the next

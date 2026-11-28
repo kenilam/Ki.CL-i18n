@@ -17,13 +17,13 @@
     "development": "yarn workspace @ki-cl/i18n run types; yarn workspace @ki-cl/i18n run dev",
     "lint": "oxlint",
     "production": "yarn build && NODE_ENV=production tsx --tsconfig Server/tsconfig.json Server/index.ts",
-    "registry": "tsx --tsconfig Server/tsconfig.json Server/Scripts/registry.ts",
+    "registry": "tsx --tsconfig Server/tsconfig.json Server/scripts/registry.ts",
     "server": "yarn workspace @ki-cl/i18n-server run dev",
     "start": "yarn run development",
     "typecheck": "yarn workspace @ki-cl/i18n run typecheck && yarn workspace @ki-cl/i18n-server run typecheck",
     "types": "yarn workspace @ki-cl/i18n run types",
-    "translations": "tsx --tsconfig Server/tsconfig.json Server/Scripts/translations.ts",
-    "locales": "tsx --tsconfig Server/tsconfig.json Server/Scripts/locales.ts"
+    "translations": "tsx --tsconfig Server/tsconfig.json Server/scripts/translations.ts",
+    "locales": "tsx --tsconfig Server/tsconfig.json Server/scripts/locales.ts"
   },
   "author": "Keni Lam",
   "license": "MIT",

@@ -1,7 +1,7 @@
 import {
   isCreditExhaustedError,
   ProviderLimitError,
-} from 'server/AI/providerLimitError.js';
+} from 'server/ai/provider-limit-error.js';
 
 export type ProviderAttempt<T> = {
   name: string;
