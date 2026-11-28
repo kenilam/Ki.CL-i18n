@@ -21,7 +21,10 @@ const ready = (async () => {
   let lng = SOURCE;
 
   try {
-    const { contentLanguage } = await loadTranslations(rememberedLanguage() || navigator.language, [NAMESPACE]);
+    const { contentLanguage } = await loadTranslations(
+      rememberedLanguage() || navigator.language,
+      [NAMESPACE]
+    );
 
     lng = contentLanguage.split(',')[0]?.trim() || lng;
   } catch (error) {
@@ -29,18 +32,23 @@ const ready = (async () => {
   }
 
   const options: BackendOptions = {
-    fallback: async (_language, namespace) => (namespace === NAMESPACE ? english : undefined),
+    fallback: async (_language, namespace) => {
+      return namespace === NAMESPACE ? english : undefined;
+    },
   };
 
-  return i18next.use(backend).use(initReactI18next).init({
-    backend: options,
-    defaultNS: NAMESPACE,
-    fallbackLng: false,
-    interpolation: { escapeValue: false },
-    load: 'currentOnly',
-    lng,
-    ns: [NAMESPACE],
-  });
+  return i18next
+    .use(backend)
+    .use(initReactI18next)
+    .init({
+      backend: options,
+      defaultNS: NAMESPACE,
+      fallbackLng: false,
+      interpolation: { escapeValue: false },
+      load: 'currentOnly',
+      lng,
+      ns: [NAMESPACE],
+    });
 })();
 
 export { ready };

@@ -1,4 +1,10 @@
-import { ApolloClient, CombinedGraphQLErrors, HttpLink, InMemoryCache, split } from '@apollo/client';
+import {
+  ApolloClient,
+  CombinedGraphQLErrors,
+  HttpLink,
+  InMemoryCache,
+  split,
+} from '@apollo/client';
 import { ErrorLink } from '@apollo/client/link/error';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { getMainDefinition } from '@apollo/client/utilities';
@@ -10,19 +16,29 @@ import { SESSION_ENDED } from 'i18n/constants';
 let refreshing: Promise<boolean> | undefined;
 
 /** One renewal for every request that failed together. */
-const refresh = () =>
-  (refreshing ??= fetch('/api', {
+const refresh = () => {
+  return (refreshing ??= fetch('/api', {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ operationName: 'kicl_refreshToken', query: 'mutation kicl_refreshToken { refreshToken }' }),
+    body: JSON.stringify({
+      operationName: 'kicl_refreshToken',
+      query: 'mutation kicl_refreshToken { refreshToken }',
+    }),
   })
-    .then((response) => response.json())
-    .then((body: { data?: { refreshToken?: boolean | null } }) => body.data?.refreshToken === true)
-    .catch(() => false)
+    .then((response) => {
+      return response.json();
+    })
+    .then((body: { data?: { refreshToken?: boolean | null } }) => {
+      return body.data?.refreshToken === true;
+    })
+    .catch(() => {
+      return false;
+    })
     .finally(() => {
       refreshing = undefined;
     }));
+};
 
 /**
  * The gateway answers EXPIRED when the access token has run out: renew it and
@@ -30,7 +46,11 @@ const refresh = () =>
  * sends the page back to the session gate.
  */
 const renewal = new ErrorLink(({ error, result, operation, forward }) => {
-  const codes = CombinedGraphQLErrors.is(error) ? error.errors.map(({ extensions }) => extensions?.code) : [];
+  const codes = CombinedGraphQLErrors.is(error)
+    ? error.errors.map(({ extensions }) => {
+        return extensions?.code;
+      })
+    : [];
 
   if (codes.includes('UNAUTHORIZED') || codes.includes('CAPTCHA_REQUIRED')) {
     dispatchEvent(new Event(SESSION_ENDED));
@@ -45,12 +65,16 @@ const renewal = new ErrorLink(({ error, result, operation, forward }) => {
     mergeMap((renewed) => {
       if (!renewed) {
         dispatchEvent(new Event(SESSION_ENDED));
-        return result ? of(result) : throwError(() => error);
+        return result
+          ? of(result)
+          : throwError(() => {
+              return error;
+            });
       }
 
       operation.setContext({ renewed: true });
       return forward(operation);
-    }),
+    })
   );
 });
 
@@ -62,11 +86,16 @@ const client = new ApolloClient({
       ({ query }) => {
         const definition = getMainDefinition(query);
 
-        return definition.kind === 'OperationDefinition' && definition.operation === 'subscription';
+        return (
+          definition.kind === 'OperationDefinition' &&
+          definition.operation === 'subscription'
+        );
       },
-      new GraphQLWsLink(createClient({ url: `${location.origin.replace(/^http/, 'ws')}/api` })),
-      new HttpLink({ uri: '/api', credentials: 'include' }),
-    ),
+      new GraphQLWsLink(
+        createClient({ url: `${location.origin.replace(/^http/, 'ws')}/api` })
+      ),
+      new HttpLink({ uri: '/api', credentials: 'include' })
+    )
   ),
 });
 

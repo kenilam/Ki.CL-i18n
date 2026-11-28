@@ -1,9 +1,9 @@
-import { runProviderFailover } from 'server/AI/failover.js';
-import { ProviderLimitError } from 'server/AI/providerLimitError.js';
-import { chatGemini, isGeminiTextConfigured, resolveGeminiTextModels } from 'server/AI/text/gemini.js';
-import { chatGroq, isGroqTextConfigured, resolveGroqTextModel } from 'server/AI/text/groq.js';
-import { chatOpenAi, isOpenAiTextConfigured } from 'server/AI/text/openai.js';
-import type { TextChatOptions } from 'server/AI/types.js';
+import { runProviderFailover } from 'server/ai/failover.js';
+import { ProviderLimitError } from 'server/ai/provider-limit-error.js';
+import { chatGemini, isGeminiTextConfigured, resolveGeminiTextModels } from 'server/ai/text/gemini.js';
+import { chatGroq, isGroqTextConfigured, resolveGroqTextModel } from 'server/ai/text/groq.js';
+import { chatOpenAi, isOpenAiTextConfigured } from 'server/ai/text/openai.js';
+import type { TextChatOptions } from 'server/ai/types.js';
 
 // Large enough for a whole namespace in one request, since free tiers count requests. `design-docs`, the largest, is about 100,000.
 const CHUNK_CHARACTERS = 120_000;

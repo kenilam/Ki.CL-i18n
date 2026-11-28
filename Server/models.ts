@@ -19,16 +19,24 @@ export function isCanonical(tag: string): boolean {
 
 const LocaleSchema = new Schema<ILocale>(
   {
-    _id: { type: String, default: () => randomUUID() },
+    _id: {
+      type: String,
+      default: () => {
+        return randomUUID();
+      },
+    },
     tag: {
       type: String,
       required: true,
       unique: true,
-      validate: { validator: isCanonical, message: '{VALUE} is not a canonical BCP 47 language tag.' },
+      validate: {
+        validator: isCanonical,
+        message: '{VALUE} is not a canonical BCP 47 language tag.',
+      },
     },
     prompt: { type: String },
   },
-  { collection: 'locales', timestamps: true },
+  { collection: 'locales', timestamps: true }
 );
 
 export const Locales = mongoose.model<ILocale>('Locales', LocaleSchema);
@@ -53,12 +61,18 @@ const TranslationSchema = new Schema<ITranslation>(
     value: { type: String, required: true },
     source: { type: String },
   },
-  { collection: 'translations', timestamps: true },
+  { collection: 'translations', timestamps: true }
 );
 
-TranslationSchema.index({ 'accept-language': 1, namespace: 1, field: 1 }, { unique: true });
+TranslationSchema.index(
+  { 'accept-language': 1, namespace: 1, field: 1 },
+  { unique: true }
+);
 
-export const Translations = mongoose.model<ITranslation>('Translations', TranslationSchema);
+export const Translations = mongoose.model<ITranslation>(
+  'Translations',
+  TranslationSchema
+);
 
 export interface ITranslationRun extends Document {
   'accept-language': string;
@@ -70,7 +84,10 @@ const TranslationRunSchema = new Schema<ITranslationRun>(
   {
     'accept-language': { type: String, required: true, unique: true },
   },
-  { collection: 'translation_runs', timestamps: true },
+  { collection: 'translation_runs', timestamps: true }
 );
 
-export const TranslationRuns = mongoose.model<ITranslationRun>('TranslationRuns', TranslationRunSchema);
+export const TranslationRuns = mongoose.model<ITranslationRun>(
+  'TranslationRuns',
+  TranslationRunSchema
+);

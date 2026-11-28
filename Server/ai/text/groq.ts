@@ -1,5 +1,5 @@
-import { throwIfProviderLimitError } from 'server/AI/providerLimitError.js';
-import type { OpenAIChatResponse, TextChatOptions } from 'server/AI/types.js';
+import { throwIfProviderLimitError } from 'server/ai/provider-limit-error.js';
+import type { OpenAIChatResponse, TextChatOptions } from 'server/ai/types.js';
 
 const GROQ_CHAT_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const PROVIDER = 'groq';
@@ -10,7 +10,9 @@ const PROVIDER = 'groq';
  */
 const REASONING_HEADROOM = 1024;
 
-const isReasoningModel = (model: string) => model.startsWith('openai/gpt-oss');
+const isReasoningModel = (model: string) => {
+  return model.startsWith('openai/gpt-oss');
+};
 
 /*
  * No default: Groq retires models, and a retired default made every call
@@ -42,8 +44,11 @@ export async function chatGroq(options: TextChatOptions): Promise<string> {
     body: JSON.stringify({
       model,
       temperature: options.temperature ?? 0.4,
-      max_tokens: (options.maxTokens ?? 120) + (reasoning ? REASONING_HEADROOM : 0),
-      ...(reasoning ? { include_reasoning: false, reasoning_effort: 'low' } : {}),
+      max_tokens:
+        (options.maxTokens ?? 120) + (reasoning ? REASONING_HEADROOM : 0),
+      ...(reasoning
+        ? { include_reasoning: false, reasoning_effort: 'low' }
+        : {}),
       messages: [
         { role: 'system', content: options.system },
         { role: 'user', content: options.user },
@@ -54,9 +59,10 @@ export async function chatGroq(options: TextChatOptions): Promise<string> {
   const payload = (await response.json()) as OpenAIChatResponse;
 
   if (!response.ok) {
-    const message = payload.error?.message
-      ?? payload.error?.code
-      ?? `Groq HTTP ${response.status}`;
+    const message =
+      payload.error?.message ??
+      payload.error?.code ??
+      `Groq HTTP ${response.status}`;
     throwIfProviderLimitError(message, PROVIDER);
     throw new Error(message);
   }

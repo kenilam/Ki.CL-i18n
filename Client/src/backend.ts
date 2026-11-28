@@ -6,14 +6,24 @@ interface BackendOptions {
   /** Where the gateway answers. */
   uri?: string;
   /** The consumer's own words for when the API can't answer, such as its bundled English. */
-  fallback?: (language: string, namespace: string) => Promise<ResourceKey | undefined>;
+  fallback?: (
+    language: string,
+    namespace: string
+  ) => Promise<ResourceKey | undefined>;
 }
 
 let options: BackendOptions = {};
 
-const load = async (language: string, namespace: string): Promise<ResourceKey> => {
+const load = async (
+  language: string,
+  namespace: string
+): Promise<ResourceKey> => {
   try {
-    const { contentLanguage, translations } = await loadTranslations(language, [namespace], options.uri);
+    const { contentLanguage, translations } = await loadTranslations(
+      language,
+      [namespace],
+      options.uri
+    );
     const [translation] = translations;
     const shown = contentLanguage.split(',')[0]?.trim();
 
@@ -49,8 +59,12 @@ const backend: BackendModule<BackendOptions> = {
   },
   read: (language, namespace, callback) => {
     load(language, namespace).then(
-      (resources) => callback(null, resources),
-      (error: Error) => callback(error, null),
+      (resources) => {
+        return callback(null, resources);
+      },
+      (error: Error) => {
+        return callback(error, null);
+      }
     );
   },
 };

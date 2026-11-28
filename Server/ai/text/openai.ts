@@ -1,5 +1,5 @@
-import { throwIfProviderLimitError } from 'server/AI/providerLimitError.js';
-import type { OpenAIChatResponse, TextChatOptions } from 'server/AI/types.js';
+import { throwIfProviderLimitError } from 'server/ai/provider-limit-error.js';
+import type { OpenAIChatResponse, TextChatOptions } from 'server/ai/types.js';
 
 const OPENAI_CHAT_URL = 'https://api.openai.com/v1/chat/completions';
 const DEFAULT_MODEL = 'gpt-4o-mini';

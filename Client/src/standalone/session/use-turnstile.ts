@@ -37,9 +37,15 @@ function useTurnstile(siteKey: string | undefined) {
           action: ACTION,
           appearance: 'interaction-only',
           callback: setToken,
-          'error-callback': () => setFailed(true),
-          'expired-callback': () => setToken(null),
-          'before-interactive-callback': () => setInteractive(true),
+          'error-callback': () => {
+            return setFailed(true);
+          },
+          'expired-callback': () => {
+            return setToken(null);
+          },
+          'before-interactive-callback': () => {
+            return setInteractive(true);
+          },
         });
       } catch (error) {
         console.error('Session: Turnstile unavailable', error);

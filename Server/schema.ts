@@ -5,7 +5,13 @@ import type { Response } from 'express';
 import { GraphQLError } from 'graphql';
 
 import { acceptLanguages } from './language.js';
-import { availableAcceptLanguages, findAcceptLanguageStatuses, findTranslations, type AcceptLanguageStatus, type Translation } from './store.js';
+import {
+  availableAcceptLanguages,
+  findAcceptLanguageStatuses,
+  findTranslations,
+  type AcceptLanguageStatus,
+  type Translation,
+} from './store.js';
 
 export interface Context {
   acceptLanguage?: string;
@@ -14,7 +20,10 @@ export interface Context {
 
 type Update = { i18nAcceptLanguagesUpdated: AcceptLanguageStatus[] };
 
-export const typeDefs = readFileSync(new URL('./schema.graphql', import.meta.url), 'utf8');
+export const typeDefs = readFileSync(
+  new URL('./schema.graphql', import.meta.url),
+  'utf8'
+);
 
 const MAX_NAMESPACES = 16;
 const NAMESPACE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -43,7 +52,10 @@ function updates(): AsyncIterableIterator<Update> {
 
         if (snapshot !== last) {
           last = snapshot;
-          return { done: false, value: { i18nAcceptLanguagesUpdated: statuses } };
+          return {
+            done: false,
+            value: { i18nAcceptLanguagesUpdated: statuses },
+          };
         }
 
         await new Promise<void>((resolve) => {
@@ -70,24 +82,36 @@ function updates(): AsyncIterableIterator<Update> {
 
 const resolvers = {
   I18nTranslation: {
-    id: ({ acceptLanguage, namespace, field }: Translation) => `${acceptLanguage}:${namespace}:${field}`,
+    id: ({ acceptLanguage, namespace, field }: Translation) => {
+      return `${acceptLanguage}:${namespace}:${field}`;
+    },
   },
   I18nAcceptLanguageStatus: {
-    id: ({ acceptLanguage }: AcceptLanguageStatus) => acceptLanguage,
+    id: ({ acceptLanguage }: AcceptLanguageStatus) => {
+      return acceptLanguage;
+    },
   },
   Query: {
-    i18nTranslations: async (_: unknown, { namespaces }: { namespaces: string[] }, { acceptLanguage, response }: Context) => {
+    i18nTranslations: async (
+      _: unknown,
+      { namespaces }: { namespaces: string[] },
+      { acceptLanguage, response }: Context
+    ) => {
       if (!namespaces.length || namespaces.length > MAX_NAMESPACES) {
         throw invalid(`Ask for 1 to ${MAX_NAMESPACES} namespaces.`);
       }
 
-      if (namespaces.some((namespace) => namespace.length > 64 || !NAMESPACE.test(namespace))) {
+      if (
+        namespaces.some((namespace) => {
+          return namespace.length > 64 || !NAMESPACE.test(namespace);
+        })
+      ) {
         throw invalid('A namespace is lower case words joined with "-".');
       }
 
       const { translations, contentLanguages } = await findTranslations(
         acceptLanguages(acceptLanguage, await availableAcceptLanguages()),
-        namespaces,
+        namespaces
       );
 
       if (contentLanguages.length) {
@@ -99,7 +123,9 @@ const resolvers = {
   },
   Subscription: {
     i18nAcceptLanguagesUpdated: {
-      subscribe: () => updates(),
+      subscribe: () => {
+        return updates();
+      },
     },
   },
 };

@@ -15,7 +15,14 @@ import { precompressed } from './precompressed.js';
 import { schema, type Context } from './schema.js';
 import { acceptLanguages } from './language.js';
 import { availableAcceptLanguages, localeTags, refresh } from './store.js';
-import { copy, namespacesOf, seed, translate, translatedLocales, translationsFor } from './words.js';
+import {
+  copy,
+  namespacesOf,
+  seed,
+  translate,
+  translatedLocales,
+  translationsFor,
+} from './words.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -35,7 +42,15 @@ const server = new ApolloServer<Context>({
   introspection: process.env.GRAPHQL_INTROSPECTION === 'true',
   plugins: [
     ApolloServerPluginDrainHttpServer({ httpServer }),
-    { serverWillStart: async () => ({ drainServer: async () => { await cleanup.dispose(); } }) },
+    {
+      serverWillStart: async () => {
+        return {
+          drainServer: async () => {
+            await cleanup.dispose();
+          },
+        };
+      },
+    },
   ],
 });
 
@@ -52,7 +67,9 @@ async function fill(only?: string[]): Promise<string[]> {
     return report;
   } catch (error) {
     console.error('Translations were not filled:', error);
-    return [`Not filled: ${error instanceof Error ? error.message : String(error)}`];
+    return [
+      `Not filled: ${error instanceof Error ? error.message : String(error)}`,
+    ];
   } finally {
     await refresh();
   }
@@ -67,40 +84,62 @@ async function start() {
     '/api',
     express.json({ limit: '1mb' }),
     expressMiddleware(server, {
-      context: async ({ req, res }): Promise<Context> => ({ acceptLanguage: req.headers['accept-language'], response: res }),
-    }),
+      context: async ({ req, res }): Promise<Context> => {
+        return {
+          acceptLanguage: req.headers['accept-language'],
+          response: res,
+        };
+      },
+    })
   );
 
   // Each repo sends its English here when it deploys: `{ "<namespace>": { ...its en-US JSON file } }`.
-  app.post('/internal/english', express.json({ limit: '5mb' }), async (request, response) => {
-    let namespaces;
+  app.post(
+    '/internal/english',
+    express.json({ limit: '5mb' }),
+    async (request, response) => {
+      let namespaces;
 
-    try {
-      namespaces = namespacesOf(request.body);
-    } catch (error) {
-      response.status(400).json({ error: error instanceof Error ? error.message : String(error) });
-      return;
+      try {
+        namespaces = namespacesOf(request.body);
+      } catch (error) {
+        response.status(400).json({
+          error: error instanceof Error ? error.message : String(error),
+        });
+        return;
+      }
+
+      const written = await seed(namespaces);
+      const filled = await fill(
+        namespaces.map(({ namespace }) => {
+          return namespace;
+        })
+      );
+      const report = [...written, ...filled];
+
+      console.log(report.join('\n'));
+      response.json({ report });
     }
-
-    const written = await seed(namespaces);
-    const filled = await fill(namespaces.map(({ namespace }) => namespace));
-    const report = [...written, ...filled];
-
-    console.log(report.join('\n'));
-    response.json({ report });
-  });
+  );
 
   // Production asks for the translations of exactly the English it has.
-  app.post('/internal/translations', express.json({ limit: '10mb' }), async (request, response) => {
-    const asked: unknown = request.body?.asked;
+  app.post(
+    '/internal/translations',
+    express.json({ limit: '10mb' }),
+    async (request, response) => {
+      const asked: unknown = request.body?.asked;
 
-    if (!Array.isArray(asked)) {
-      response.status(400).json({ error: 'Expected { asked: [{ acceptLanguage, namespace, field, source }] }.' });
-      return;
+      if (!Array.isArray(asked)) {
+        response.status(400).json({
+          error:
+            'Expected { asked: [{ acceptLanguage, namespace, field, source }] }.',
+        });
+        return;
+      }
+
+      response.json({ rows: await translationsFor(asked) });
     }
-
-    response.json({ rows: await translationsFor(asked) });
-  });
+  );
 
   // Other services ask these instead of reading the collections, and cache each answer for a minute.
   app.get('/internal/locales', async (_request, response) => {
@@ -109,7 +148,12 @@ async function start() {
 
   // The visitor's header, passed on as it came: the languages to answer in, best first, `en-US` last.
   app.get('/internal/accept-language', async (request, response) => {
-    response.json({ acceptLanguages: acceptLanguages(request.headers['accept-language'], await availableAcceptLanguages()) });
+    response.json({
+      acceptLanguages: acceptLanguages(
+        request.headers['accept-language'],
+        await availableAcceptLanguages()
+      ),
+    });
   });
 
   // Cloud Scheduler calls this every night, after Gemini's free quota resets.
@@ -121,17 +165,24 @@ async function start() {
   });
 
   app.use(
-    '/i18n',
+    '/client',
     precompressed(DIST),
     express.static(DIST, {
       setHeaders(response, file) {
-        response.setHeader('Cache-Control', file.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache');
+        response.setHeader(
+          'Cache-Control',
+          file.includes('/assets/')
+            ? 'public, max-age=31536000, immutable'
+            : 'no-cache'
+        );
       },
-    }),
+    })
   );
 
   httpServer.listen(PORT, () => {
-    console.log(`i18n on ${PORT}${TRANSLATIONS_FROM ? `, copying from ${TRANSLATIONS_FROM}` : ', translating'}`);
+    console.log(
+      `i18n on ${PORT}${TRANSLATIONS_FROM ? `, copying from ${TRANSLATIONS_FROM}` : ', translating'}`
+    );
   });
 }
 
