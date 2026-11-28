@@ -165,7 +165,7 @@ async function start() {
   });
 
   app.use(
-    '/i18n',
+    '/client',
     precompressed(DIST),
     express.static(DIST, {
       setHeaders(response, file) {

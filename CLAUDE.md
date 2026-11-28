@@ -33,5 +33,6 @@ make lint
 - `Client/src/index.ts` is the remote's one entry: `LanguageSelect`, `backend`, `loadTranslations`, `chooseLanguage` and `rememberedLanguage`.
 - `backend` reads each namespace through `i18nTranslations` with `fetch`, so it works before the consumer has a session. The consumer plugs it into its own i18next and passes its English fallback in the backend options; the remote never calls `init`.
 - `LanguageSelect` subscribes to `i18nAcceptLanguagesUpdated` through the consumer's Apollo client. An incomplete language shows as such and can't be picked, unless it is the page's language.
-- `Client/src/standalone`: the page this repo serves at `/i18n/`, with its own session gate and Apollo client, set up the way any consumer would set up i18next.
+- `Client/src/standalone`: the page this repo serves on its own, at `/client/`, with its own session gate and Apollo client, set up the way any consumer would set up i18next.
 - Words: `Client/src/locales/en-US/i18n.json` holds the switcher's and the standalone page's.
+- The service answers at its own root (`/api`, `/client`, `/internal/*`), and Ki.CL strips its own prefix before forwarding.
