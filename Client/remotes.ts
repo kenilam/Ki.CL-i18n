@@ -58,7 +58,6 @@ const getProxy = (env: Env): Record<string, ProxyOptions> => {
     // The design system's dev server reloads over a socket; an unproxied one hangs and holds up every other socket to this host.
     '/design': route(design, { ws: true }),
     '/assets/': route(DEV_URL),
-    '^/experiments/[^/]+/files/': route(DEV_URL),
   };
 };
 
