@@ -30,7 +30,9 @@ const folder = path.resolve(root, '@mf-types');
 
 for (const [alias, urls] of Object.entries(getTypeUrls(process.env))) {
   const [zip, api] = await Promise.all(
-    [urls.zip, urls.api].map((url) => fetch(url, { headers }))
+    [urls.zip, urls.api].map((url) => {
+      return fetch(url, { headers });
+    })
   );
 
   if (!zip.ok) {

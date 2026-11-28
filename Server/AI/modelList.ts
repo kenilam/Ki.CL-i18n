@@ -3,9 +3,14 @@ export function parseModelList(raw: string | undefined): string[] {
   if (!raw?.trim()) {
     return [];
   }
-  return [...new Set(
-    raw.split(',')
-      .map((entry) => entry.trim())
-      .filter(Boolean),
-  )];
+  return [
+    ...new Set(
+      raw
+        .split(',')
+        .map((entry) => {
+          return entry.trim();
+        })
+        .filter(Boolean)
+    ),
+  ];
 }

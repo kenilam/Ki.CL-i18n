@@ -26,22 +26,40 @@ import mongoose from 'mongoose';
 import { connect } from 'server/database.js';
 import { SOURCE } from 'server/language.js';
 import { Translations } from 'server/models.js';
-import { copy, flatten, isBranch, seed, translate, translatedLocales, wanted, type Namespace } from 'server/words.js';
+import {
+  copy,
+  flatten,
+  isBranch,
+  seed,
+  translate,
+  translatedLocales,
+  wanted,
+  type Namespace,
+} from 'server/words.js';
 
-const USAGE = 'Usage: translations.ts seed|diff|prune <dir> | drop <namespace> | translate|copy [accept-language...]';
+const USAGE =
+  'Usage: translations.ts seed|diff|prune <dir> | drop <namespace> | translate|copy [accept-language...]';
 
 function readFiles(directory: string): Namespace[] {
   const root = resolve(directory);
-  const folders = readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory());
-  const other = folders.find(({ name }) => name !== SOURCE);
+  const folders = readdirSync(root, { withFileTypes: true }).filter((entry) => {
+    return entry.isDirectory();
+  });
+  const other = folders.find(({ name }) => {
+    return name !== SOURCE;
+  });
 
   if (other) {
-    throw new Error(`${join(root, other.name)}: only ${SOURCE} is kept in files. The other languages are translated into the database.`);
+    throw new Error(
+      `${join(root, other.name)}: only ${SOURCE} is kept in files. The other languages are translated into the database.`
+    );
   }
 
-  const files = folders.flatMap(({ name: folder }) =>
-    readdirSync(join(root, folder))
-      .filter((name) => name.endsWith('.json'))
+  const files = folders.flatMap(({ name: folder }) => {
+    return readdirSync(join(root, folder))
+      .filter((name) => {
+        return name.endsWith('.json');
+      })
       .map((name) => {
         const path = join(root, folder, name);
         const contents: unknown = JSON.parse(readFileSync(path, 'utf8'));
@@ -50,9 +68,12 @@ function readFiles(directory: string): Namespace[] {
           throw new Error(`${path}: expected an object of keys.`);
         }
 
-        return { namespace: basename(name, '.json'), fields: flatten(contents, path) };
-      }),
-  );
+        return {
+          namespace: basename(name, '.json'),
+          fields: flatten(contents, path),
+        };
+      });
+  });
 
   if (!files.length) {
     throw new Error(`No ${SOURCE}/<namespace>.json files in ${root}.`);
@@ -66,25 +87,56 @@ async function diff(namespaces: Namespace[]): Promise<number> {
   let behind = 0;
 
   for (const { namespace, fields } of namespaces) {
-    const rows = await Translations.find({ namespace }, 'accept-language field value source').lean();
-    const english = new Map(rows.filter((row) => row['accept-language'] === SOURCE).map((row) => [row.field, row.value]));
-    const changed = [...fields].filter(([field, value]) => value !== english.get(field));
+    const rows = await Translations.find(
+      { namespace },
+      'accept-language field value source'
+    ).lean();
+    const english = new Map(
+      rows
+        .filter((row) => {
+          return row['accept-language'] === SOURCE;
+        })
+        .map((row) => {
+          return [row.field, row.value];
+        })
+    );
+    const changed = [...fields].filter(([field, value]) => {
+      return value !== english.get(field);
+    });
 
     behind += changed.length;
     console.log(
       changed.length
-        ? `${SOURCE}/${namespace}: ${changed.length} behind\n  ${changed.map(([field]) => field).join('\n  ')}`
-        : `${SOURCE}/${namespace}: up to date`,
+        ? `${SOURCE}/${namespace}: ${changed.length} behind\n  ${changed
+            .map(([field]) => {
+              return field;
+            })
+            .join('\n  ')}`
+        : `${SOURCE}/${namespace}: up to date`
     );
 
     const untranslated = locales.flatMap(({ tag }) => {
-      const sources = new Map(rows.filter((row) => row['accept-language'] === tag).map((row) => [row.field, row.source]));
-      const count = [...wanted(fields, tag)].filter(([field, { source }]) => sources.get(field) !== source).length;
+      const sources = new Map(
+        rows
+          .filter((row) => {
+            return row['accept-language'] === tag;
+          })
+          .map((row) => {
+            return [row.field, row.source];
+          })
+      );
+      const count = [...wanted(fields, tag)].filter(([field, { source }]) => {
+        return sources.get(field) !== source;
+      }).length;
 
       return count ? [`${tag} ${count}`] : [];
     });
 
-    console.log(untranslated.length ? `  not translated: ${untranslated.join(', ')}` : '  translated');
+    console.log(
+      untranslated.length
+        ? `  not translated: ${untranslated.join(', ')}`
+        : '  translated'
+    );
   }
 
   return behind;
@@ -92,20 +144,34 @@ async function diff(namespaces: Namespace[]): Promise<number> {
 
 async function localesNamed(tags: string[]) {
   const locales = await translatedLocales();
-  const unknown = tags.find((tag) => !locales.some((locale) => locale.tag === tag));
+  const unknown = tags.find((tag) => {
+    return !locales.some((locale) => {
+      return locale.tag === tag;
+    });
+  });
 
   if (unknown) {
-    throw new Error(`${unknown} is not one of ${locales.map((locale) => locale.tag).join(', ')}.`);
+    throw new Error(
+      `${unknown} is not one of ${locales
+        .map((locale) => {
+          return locale.tag;
+        })
+        .join(', ')}.`
+    );
   }
 
-  const asked = locales.filter((locale) => tags.includes(locale.tag));
+  const asked = locales.filter((locale) => {
+    return tags.includes(locale.tag);
+  });
 
   return asked.length ? asked : locales;
 }
 
 async function run(): Promise<void> {
   const [command = '', target, ...rest] = process.argv.slice(2);
-  const tags = [target, ...rest].filter((tag) => tag !== undefined);
+  const tags = [target, ...rest].filter((tag) => {
+    return tag !== undefined;
+  });
 
   if (command === 'translate') {
     await connect();
@@ -115,7 +181,9 @@ async function run(): Promise<void> {
     console.log(report.join('\n') || 'Nothing to translate.');
 
     if (failures) {
-      throw new Error(`${failures} string(s) were not translated. Run translate again to retry them.`);
+      throw new Error(
+        `${failures} string(s) were not translated. Run translate again to retry them.`
+      );
     }
 
     return;
@@ -129,7 +197,11 @@ async function run(): Promise<void> {
     }
 
     await connect();
-    console.log((await copy(from.replace(/\/$/, ''), await localesNamed(tags))).join('\n') || 'Nothing to copy.');
+    console.log(
+      (await copy(from.replace(/\/$/, ''), await localesNamed(tags))).join(
+        '\n'
+      ) || 'Nothing to copy.'
+    );
     return;
   }
 
@@ -140,9 +212,13 @@ async function run(): Promise<void> {
   if (command === 'drop') {
     await connect();
 
-    const { deletedCount } = await Translations.deleteMany({ namespace: target });
+    const { deletedCount } = await Translations.deleteMany({
+      namespace: target,
+    });
 
-    console.log(`Removed ${deletedCount} string(s) of ${target} (${mongoose.connection.name}).`);
+    console.log(
+      `Removed ${deletedCount} string(s) of ${target} (${mongoose.connection.name}).`
+    );
     return;
   }
 
@@ -155,7 +231,9 @@ async function run(): Promise<void> {
     const behind = await diff(namespaces);
 
     if (behind) {
-      throw new Error(`${mongoose.connection.name} is ${behind} string(s) behind ${target}.`);
+      throw new Error(
+        `${mongoose.connection.name} is ${behind} string(s) behind ${target}.`
+      );
     }
 
     return;
@@ -166,10 +244,19 @@ async function run(): Promise<void> {
   if (command === 'prune') {
     const locales = await translatedLocales();
     const { deletedCount } = await Translations.deleteMany({
-      'accept-language': { $nin: [SOURCE, ...locales.map((locale) => locale.tag)] },
+      'accept-language': {
+        $nin: [
+          SOURCE,
+          ...locales.map((locale) => {
+            return locale.tag;
+          }),
+        ],
+      },
     });
 
-    console.log(`Removed ${deletedCount} string(s) of locales that were removed.`);
+    console.log(
+      `Removed ${deletedCount} string(s) of locales that were removed.`
+    );
   }
 
   console.log(`Done (${mongoose.connection.name}).`);
@@ -180,4 +267,6 @@ run()
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
   })
-  .finally(() => mongoose.disconnect());
+  .finally(() => {
+    return mongoose.disconnect();
+  });

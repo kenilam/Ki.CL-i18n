@@ -33,15 +33,24 @@ export class UnusableReplyError extends Error {}
  * Stops waiting on `promise` after `ms`. The request itself is not cancelled,
  * since the providers do not take a signal; its answer is ignored if it comes.
  */
-function withTimeout<T>(promise: Promise<T>, ms: number, provider: string): Promise<T> {
+function withTimeout<T>(
+  promise: Promise<T>,
+  ms: number,
+  provider: string
+): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () => reject(new ProviderTimeoutError(`${provider} did not answer within ${ms / 1000}s`)),
-      ms,
-    );
+    timer = setTimeout(() => {
+      return reject(
+        new ProviderTimeoutError(
+          `${provider} did not answer within ${ms / 1000}s`
+        )
+      );
+    }, ms);
   });
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+  return Promise.race([promise, timeout]).finally(() => {
+    return clearTimeout(timer);
+  });
 }
 
 /** Transient / network-style failures before moving to the next agent. */
@@ -65,10 +74,7 @@ const BUDGET_COOLDOWN_MS = 30 * 60 * 1000;
 const CREDIT_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
 function markProviderExhausted(provider: string, untilMs?: number): void {
-  exhaustedUntilMs.set(
-    provider,
-    untilMs ?? (Date.now() + BUDGET_COOLDOWN_MS),
-  );
+  exhaustedUntilMs.set(provider, untilMs ?? Date.now() + BUDGET_COOLDOWN_MS);
 }
 
 export function isProviderCoolingDown(provider: string): boolean {
@@ -85,27 +91,29 @@ export function isProviderCoolingDown(provider: string): boolean {
 
 /** True if at least one configured provider is not in budget cooldown. */
 export function anyProviderAvailable(
-  providers: Pick<ProviderAttempt<unknown>, 'name' | 'isConfigured'>[],
+  providers: Pick<ProviderAttempt<unknown>, 'name' | 'isConfigured'>[]
 ): boolean {
-  return providers.some(
-    (provider) => provider.isConfigured() && !isProviderCoolingDown(provider.name),
-  );
+  return providers.some((provider) => {
+    return provider.isConfigured() && !isProviderCoolingDown(provider.name);
+  });
 }
 
 /** How long until the first of these providers can be tried again. */
 function soonestRetryMs(
-  providers: Pick<ProviderAttempt<unknown>, 'name'>[],
+  providers: Pick<ProviderAttempt<unknown>, 'name'>[]
 ): number {
   return Math.min(
     ...providers.map((provider) => {
       return (exhaustedUntilMs.get(provider.name) ?? 0) - Date.now();
-    }),
+    })
   );
 }
 
 /** Parse "Please retry in 48.4s" and "try again in 1m12.5s" style hints when present. */
 function retryAfterMsFromMessage(message: string): number | null {
-  const match = message.match(/(?:retry|try again) in\s+(?:(\d+)m)?(\d+(?:\.\d+)?)\s*s/i);
+  const match = message.match(
+    /(?:retry|try again) in\s+(?:(\d+)m)?(\d+(?:\.\d+)?)\s*s/i
+  );
   if (!match) {
     return null;
   }
@@ -119,7 +127,7 @@ function retryAfterMsFromMessage(message: string): number | null {
 async function withRetries<T>(
   provider: string,
   run: () => Promise<T>,
-  timeoutMs: number,
+  timeoutMs: number
 ): Promise<T> {
   let lastError: Error | null = null;
   let attempt = 0;
@@ -131,7 +139,10 @@ async function withRetries<T>(
     } catch (error) {
       lastError = error instanceof Error ? error : new Error(String(error));
 
-      if (lastError instanceof ProviderTimeoutError || lastError instanceof UnusableReplyError) {
+      if (
+        lastError instanceof ProviderTimeoutError ||
+        lastError instanceof UnusableReplyError
+      ) {
         throw lastError;
       }
 
@@ -143,8 +154,8 @@ async function withRetries<T>(
         if (!lastError.retryable) {
           if (isCreditExhaustedError(lastError.message)) {
             console.warn(
-              `[AI] "${provider}" is out of credit; standing down for `
-              + `${CREDIT_COOLDOWN_MS / 3_600_000}h`,
+              `[AI] "${provider}" is out of credit; standing down for ` +
+                `${CREDIT_COOLDOWN_MS / 3_600_000}h`
             );
             markProviderExhausted(provider, Date.now() + CREDIT_COOLDOWN_MS);
             throw lastError;
@@ -155,7 +166,7 @@ async function withRetries<T>(
             provider,
             retryAfter != null
               ? Date.now() + Math.max(retryAfter, BUDGET_COOLDOWN_MS)
-              : undefined,
+              : undefined
           );
           throw lastError;
         }
@@ -170,11 +181,12 @@ async function withRetries<T>(
         }
 
         const retryAfter = retryAfterMsFromMessage(lastError.message);
-        const delayMs = retryAfter != null && retryAfter <= 10_000
-          ? retryAfter
-          : 2 ** (attempt - 1) * 1000;
+        const delayMs =
+          retryAfter != null && retryAfter <= 10_000
+            ? retryAfter
+            : 2 ** (attempt - 1) * 1000;
         console.warn(
-          `[AI] "${provider}" rate-limited; retry ${attempt}/${RATE_LIMIT_MAX_RETRIES} in ${delayMs}ms`,
+          `[AI] "${provider}" rate-limited; retry ${attempt}/${RATE_LIMIT_MAX_RETRIES} in ${delayMs}ms`
         );
         await new Promise((resolve) => {
           setTimeout(resolve, delayMs);
@@ -185,8 +197,8 @@ async function withRetries<T>(
       if (attempt < DEFAULT_MAX_RETRIES) {
         const delayMs = 2 ** (attempt - 1) * 1000;
         console.warn(
-          `[AI] "${provider}" failed (${lastError.message}); `
-          + `retry ${attempt}/${DEFAULT_MAX_RETRIES} in ${delayMs}ms`,
+          `[AI] "${provider}" failed (${lastError.message}); ` +
+            `retry ${attempt}/${DEFAULT_MAX_RETRIES} in ${delayMs}ms`
         );
         await new Promise((resolve) => {
           setTimeout(resolve, delayMs);
@@ -206,9 +218,11 @@ async function withRetries<T>(
  */
 export async function runProviderFailover<T>(
   providers: ProviderAttempt<T>[],
-  kind: keyof typeof TIMEOUT_MS,
+  kind: keyof typeof TIMEOUT_MS
 ): Promise<T> {
-  const configured = providers.filter((provider) => provider.isConfigured());
+  const configured = providers.filter((provider) => {
+    return provider.isConfigured();
+  });
   if (configured.length === 0) {
     throw new Error(`No ${kind} providers configured`);
   }
@@ -217,9 +231,7 @@ export async function runProviderFailover<T>(
     if (!isProviderCoolingDown(provider.name)) {
       return true;
     }
-    console.warn(
-      `[AI] ${kind} skipping "${provider.name}" (budget cooldown)`,
-    );
+    console.warn(`[AI] ${kind} skipping "${provider.name}" (budget cooldown)`);
     return false;
   });
 
@@ -227,15 +239,23 @@ export async function runProviderFailover<T>(
     throw new ProviderLimitError(
       `All ${kind} providers exhausted quota`,
       soonestRetryMs(configured) <= RATE_LIMIT_WINDOW_MS,
-      configured.map((provider) => provider.name).join('|'),
+      configured
+        .map((provider) => {
+          return provider.name;
+        })
+        .join('|'),
       // Nothing was attempted, so nothing is known about why. Treat it as the
       // recoverable case: a cooldown is what put us here, and cooldowns end.
-      false,
+      false
     );
   }
 
   console.log(
-    `[AI] ${kind} pipeline: ${available.map((p) => p.name).join(' → ')}`,
+    `[AI] ${kind} pipeline: ${available
+      .map((p) => {
+        return p.name;
+      })
+      .join(' → ')}`
   );
 
   const errors: Error[] = [];
@@ -243,36 +263,44 @@ export async function runProviderFailover<T>(
   for (const provider of available) {
     console.log(`[AI] ${kind} trying "${provider.name}"…`);
     try {
-      const result = await withRetries(provider.name, provider.run, TIMEOUT_MS[kind]);
+      const result = await withRetries(
+        provider.name,
+        provider.run,
+        TIMEOUT_MS[kind]
+      );
       console.log(`[AI] ${kind} using "${provider.name}"`);
       return result;
     } catch (error) {
       const next = error instanceof Error ? error : new Error(String(error));
       errors.push(next);
       console.warn(
-        `[AI] ${kind} agent "${provider.name}" failed → next: ${next.message}`,
+        `[AI] ${kind} agent "${provider.name}" failed → next: ${next.message}`
       );
     }
   }
 
-  const allBudget = errors.every(
-    (error) => error instanceof ProviderLimitError && !error.retryable,
-  );
+  const allBudget = errors.every((error) => {
+    return error instanceof ProviderLimitError && !error.retryable;
+  });
   if (allBudget) {
     /*
      * Only "needs billing" if every one of them does. A single provider whose
      * allowance refills tomorrow is enough for the wait to be worth it, and
      * saying otherwise would send someone to a billing page they do not need.
      */
-    const everyOneNeedsBilling = errors.every(
-      (error) => error instanceof ProviderLimitError && error.needsBilling,
-    );
+    const everyOneNeedsBilling = errors.every((error) => {
+      return error instanceof ProviderLimitError && error.needsBilling;
+    });
 
     throw new ProviderLimitError(
       `All ${kind} providers exhausted quota`,
       false,
-      available.map((provider) => provider.name).join('|'),
-      everyOneNeedsBilling,
+      available
+        .map((provider) => {
+          return provider.name;
+        })
+        .join('|'),
+      everyOneNeedsBilling
     );
   }
 
@@ -280,7 +308,9 @@ export async function runProviderFailover<T>(
     return error instanceof ProviderLimitError && error.retryable;
   });
 
-  throw refilling
-    ?? errors[errors.length - 1]
-    ?? new Error(`${kind} generation failed`);
+  throw (
+    refilling ??
+    errors[errors.length - 1] ??
+    new Error(`${kind} generation failed`)
+  );
 }

@@ -16,8 +16,9 @@ const CODES: Record<string, Outcome> = {
 };
 
 /** The API sets `aud` (anon or user) beside the httpOnly session cookies. */
-const hasSession = () =>
-  /(?:^|;\s*)aud=(anon|user)(?:;|$)/.test(document.cookie);
+const hasSession = () => {
+  return /(?:^|;\s*)aud=(anon|user)(?:;|$)/.test(document.cookie);
+};
 
 /**
  * Starts an anonymous session, sending the Turnstile token when there is one.

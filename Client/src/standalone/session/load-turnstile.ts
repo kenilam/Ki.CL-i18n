@@ -28,7 +28,9 @@ function loadScript(): Promise<void> {
     const element = document.createElement('script');
     element.src = SCRIPT_SRC;
     element.async = true;
-    element.onload = () => resolve();
+    element.onload = () => {
+      return resolve();
+    };
     element.onerror = () => {
       script = null;
       reject(new Error('Turnstile script failed to load'));

@@ -24,18 +24,35 @@ function place(resources: Resources, field: string, value: string): void {
  * from `acceptLanguage` when it isn't complete. Runs without a session, so it
  * works before the consumer has one.
  */
-async function loadTranslations(acceptLanguage: string, namespaces: string[], uri = '/api') {
+async function loadTranslations(
+  acceptLanguage: string,
+  namespaces: string[],
+  uri = '/api'
+) {
   const response = await fetch(uri, {
     method: 'POST',
     credentials: 'include',
-    headers: { 'Accept-Language': header(acceptLanguage), 'Content-Type': 'application/json' },
-    body: JSON.stringify({ operationName: 'kicl_i18nTranslations', query: TRANSLATIONS, variables: { namespaces } }),
+    headers: {
+      'Accept-Language': header(acceptLanguage),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      operationName: 'kicl_i18nTranslations',
+      query: TRANSLATIONS,
+      variables: { namespaces },
+    }),
   });
 
-  const body = (await response.json()) as { data?: { i18nTranslations?: Translation[] }; errors?: { message: string }[] };
+  const body = (await response.json()) as {
+    data?: { i18nTranslations?: Translation[] };
+    errors?: { message: string }[];
+  };
 
   if (!body.data?.i18nTranslations) {
-    throw new Error(body.errors?.[0]?.message ?? `The translations answered ${response.status}.`);
+    throw new Error(
+      body.errors?.[0]?.message ??
+        `The translations answered ${response.status}.`
+    );
   }
 
   const resources = new Map<string, Resources>();
@@ -49,7 +66,9 @@ async function loadTranslations(acceptLanguage: string, namespaces: string[], ur
 
   return {
     contentLanguage: response.headers.get('Content-Language') ?? '',
-    translations: [...resources].map(([namespace, branch]) => ({ namespace, resources: branch })),
+    translations: [...resources].map(([namespace, branch]) => {
+      return { namespace, resources: branch };
+    }),
   };
 }
 

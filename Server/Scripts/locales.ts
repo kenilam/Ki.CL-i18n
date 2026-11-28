@@ -18,7 +18,8 @@ import { connect as connectDatabase } from 'server/database.js';
 import { isCanonical, Locales, Translations } from 'server/models.js';
 import { SOURCE } from 'server/language.js';
 
-const USAGE = 'Usage: locales.ts list | seed | add <tag> [prompt] | remove <tag>';
+const USAGE =
+  'Usage: locales.ts list | seed | add <tag> [prompt] | remove <tag>';
 
 const SEED: { tag: string; prompt?: string }[] = [
   { tag: SOURCE },
@@ -26,7 +27,8 @@ const SEED: { tag: string; prompt?: string }[] = [
   { tag: 'zh-Hans' },
   {
     tag: 'zh-Hant',
-    prompt: 'Write it in standard written Chinese (書面語) as it is used in Hong Kong, in Traditional characters, with Hong Kong vocabulary and punctuation. Do not write colloquial Cantonese: no spoken forms such as 嘅, 咗, 喺, 唔, 冇, 啲, 嘢, 佢, 哋, 嚟 or 咁.',
+    prompt:
+      'Write it in standard written Chinese (書面語) as it is used in Hong Kong, in Traditional characters, with Hong Kong vocabulary and punctuation. Do not write colloquial Cantonese: no spoken forms such as 嘅, 咗, 喺, 唔, 冇, 啲, 嘢, 佢, 哋, 嚟 or 咁.',
   },
   { tag: 'es' },
   { tag: 'es-MX' },
@@ -49,7 +51,9 @@ const SEED: { tag: string; prompt?: string }[] = [
 
 function canonical(tag: string | undefined): string {
   if (!tag || !isCanonical(tag)) {
-    throw new Error(`${tag ?? 'A tag'} is not a canonical BCP 47 language tag, such as en-US, zh-Hant or es.`);
+    throw new Error(
+      `${tag ?? 'A tag'} is not a canonical BCP 47 language tag, such as en-US, zh-Hant or es.`
+    );
   }
 
   return tag;
@@ -63,21 +67,28 @@ async function run(): Promise<void> {
   }
 
   // Checked before connecting, so a bad tag fails without touching the database.
-  const tag = command === 'add' || command === 'remove' ? canonical(target) : '';
+  const tag =
+    command === 'add' || command === 'remove' ? canonical(target) : '';
   const prompt = rest.join(' ').trim();
 
   if (command === 'remove' && tag === SOURCE) {
-    throw new Error(`${SOURCE} is the language every string is written in, so it stays.`);
+    throw new Error(
+      `${SOURCE} is the language every string is written in, so it stays.`
+    );
   }
 
   await connectDatabase();
   const database = mongoose.connection.name;
 
   if (command === 'list') {
-    const locales = await Locales.find({}, 'tag prompt').sort({ tag: 1 }).lean();
+    const locales = await Locales.find({}, 'tag prompt')
+      .sort({ tag: 1 })
+      .lean();
 
     for (const locale of locales) {
-      console.log(locale.prompt ? `${locale.tag}  (prompt) ${locale.prompt}` : locale.tag);
+      console.log(
+        locale.prompt ? `${locale.tag}  (prompt) ${locale.prompt}` : locale.tag
+      );
     }
   }
 
@@ -91,10 +102,12 @@ async function run(): Promise<void> {
             upsert: true,
           },
         };
-      }),
+      })
     );
 
-    console.log(`${upsertedCount} locale(s) added, ${SEED.length - upsertedCount} already there.`);
+    console.log(
+      `${upsertedCount} locale(s) added, ${SEED.length - upsertedCount} already there.`
+    );
   }
 
   if (command === 'add') {
@@ -106,7 +119,11 @@ async function run(): Promise<void> {
     const { deletedCount } = await Locales.deleteOne({ tag });
     const strings = await Translations.deleteMany({ 'accept-language': tag });
 
-    console.log(deletedCount ? `Removed ${tag} and its ${strings.deletedCount} string(s).` : `${tag} was not a locale.`);
+    console.log(
+      deletedCount
+        ? `Removed ${tag} and its ${strings.deletedCount} string(s).`
+        : `${tag} was not a locale.`
+    );
   }
 
   console.log(`Done (${database}).`);
@@ -117,4 +134,6 @@ run()
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
   })
-  .finally(() => mongoose.disconnect());
+  .finally(() => {
+    return mongoose.disconnect();
+  });

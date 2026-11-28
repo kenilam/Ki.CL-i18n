@@ -18,9 +18,9 @@ type Stage = 'probe' | 'challenge' | Outcome;
  * a `rejected` probe shows the widget.
  */
 function useSession() {
-  const [stage, setStage] = useState<Stage>(() =>
-    hasSession() ? 'ready' : 'probe'
-  );
+  const [stage, setStage] = useState<Stage>(() => {
+    return hasSession() ? 'ready' : 'probe';
+  });
   const [rejections, setRejections] = useState(0);
 
   /*
@@ -38,7 +38,9 @@ function useSession() {
 
     addEventListener(SESSION_ENDED, ended);
 
-    return () => removeEventListener(SESSION_ENDED, ended);
+    return () => {
+      return removeEventListener(SESSION_ENDED, ended);
+    };
   }, []);
 
   const turnstile = useTurnstile(stage === 'challenge' ? SITE_KEY : undefined);
