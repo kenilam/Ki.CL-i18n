@@ -89,7 +89,7 @@ export function namespacesOf(body: unknown): Namespace[] {
  * language's own plural forms, and their `source` is all the English forms, so
  * a change to any of them marks every form stale.
  */
-function wanted(
+export function wanted(
   english: Map<string, string>,
   acceptLanguage: string
 ): Wanted {
@@ -146,7 +146,7 @@ export async function translatedLocales(): Promise<Locale[]> {
 }
 
 /** The English of each namespace, or of the ones named. */
-async function englishOf(
+export async function englishOf(
   only?: string[]
 ): Promise<Map<string, Map<string, string>>> {
   const rows = await Translations.find(
