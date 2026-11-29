@@ -1,15 +1,14 @@
 import React from 'react';
 
 // API
-import { ApolloProvider } from '@apollo/client/react';
+import { Provider } from 'api/client';
 
 // Routes
-import { Navigate, Route, Router } from 'design/router';
+import { Route, Router } from 'design/router';
 
 // Hooks
 import { useResponsive } from 'design/hooks';
 
-import { client } from './apollo';
 import { Header } from './header';
 import { Page } from './page';
 import { Session } from './session';
@@ -23,14 +22,11 @@ const Standalone: React.FunctionComponent = () => {
     <>
       <Header />
       <Session>
-        <ApolloProvider client={client}>
+        <Provider>
           <Router>
-            <Route path='/'>
-              <Route index element={<Navigate replace to='i18n/' />} />
-              <Route path='i18n/' element={<Page />} />
-            </Route>
+            <Route path='/' element={<Page />} />
           </Router>
-        </ApolloProvider>
+        </Provider>
       </Session>
     </>
   );

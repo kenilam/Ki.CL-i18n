@@ -4,14 +4,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getHeaders, getTokenWarning, getTypeUrls } from '../remotes';
-
-/*
- * Downloads the remotes' types into `@mf-types`. The federation plugin can
- * consume them itself, but it cannot send the client token, so it is turned
- * off in `vite.config.ts` and this runs before the dev server instead.
- */
-
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const envFile = path.resolve(root, '../.env');
 
@@ -19,19 +11,26 @@ if (existsSync(envFile)) {
   process.loadEnvFile(envFile);
 }
 
-const warning = getTokenWarning(process.env);
-
-if (warning) {
-  console.warn(`⚠ ${warning}`);
-}
-
-const headers = getHeaders(process.env);
 const folder = path.resolve(root, '@mf-types');
+const UNITS = {
+  api: {
+    root: process.env.KICL_API_URL || 'http://localhost:3100',
+    file: 'types',
+  },
+  design: {
+    root: process.env.KICL_DESIGN_URL || 'http://localhost:3200',
+    file: 'types',
+  },
+};
 
-for (const [alias, urls] of Object.entries(getTypeUrls(process.env))) {
+for (const [alias, unit] of Object.entries(UNITS)) {
+  const urls = {
+    zip: `${unit.root}/client/${unit.file}.zip`,
+    api: `${unit.root}/client/${unit.file}.d.ts`,
+  };
   const [zip, api] = await Promise.all(
     [urls.zip, urls.api].map((url) => {
-      return fetch(url, { headers });
+      return fetch(url);
     })
   );
 
@@ -42,7 +41,7 @@ for (const [alias, urls] of Object.entries(getTypeUrls(process.env))) {
     continue;
   }
 
-  const archive = path.join(tmpdir(), `kicl-moonshot-${alias}.zip`);
+  const archive = path.join(tmpdir(), `kicl-i18n-${alias}.zip`);
   const target = path.join(folder, alias);
 
   writeFileSync(archive, Buffer.from(await zip.arrayBuffer()));

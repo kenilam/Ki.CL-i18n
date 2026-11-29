@@ -5,7 +5,4 @@ const CHOICE = 'accept-language';
 
 const SOURCE = 'en-US';
 
-/** Sent when the API ends the session, so the standalone shell starts a new one. */
-const SESSION_ENDED = 'kicl:session-ended';
-
-export { CHOICE, NAMESPACE, SESSION_ENDED, SOURCE };
+export { CHOICE, NAMESPACE, SOURCE };
