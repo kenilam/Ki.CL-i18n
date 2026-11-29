@@ -7,6 +7,8 @@
  *   npx tsx Server/scripts/translations.ts drop resume
  *   npx tsx Server/scripts/translations.ts translate [accept-language...]
  *   npx tsx Server/scripts/translations.ts copy [accept-language...]
+ *   npx tsx Server/scripts/translations.ts reuse common:experiment_daylight daylight:experiment
+ *   npx tsx Server/scripts/translations.ts nest common:experiment_tree_of_life tree-of-life:experiment
  *
  * `copy` takes translations from TRANSLATIONS_FROM instead of the model, as
  * production does.
@@ -19,8 +21,10 @@ import { connect } from 'server/database.js';
 import { Translations } from 'server/models.js';
 import { copy, translate, translatedLocales } from 'server/words.js';
 
+import { nest, reuse } from './moved.js';
+
 const USAGE =
-  'Usage: translations.ts drop <namespace> | translate|copy [accept-language...]';
+  'Usage: translations.ts drop <namespace> | translate|copy [accept-language...] | reuse|nest <namespace:field> <namespace:field>';
 
 async function localesNamed(tags: string[]) {
   const locales = await translatedLocales();
@@ -82,6 +86,12 @@ async function run(): Promise<void> {
         '\n'
       ) || 'Nothing to copy.'
     );
+    return;
+  }
+
+  if ((command === 'reuse' || command === 'nest') && target && rest[0]) {
+    await connect();
+    console.log(await (command === 'reuse' ? reuse : nest)(target, rest[0]));
     return;
   }
 
