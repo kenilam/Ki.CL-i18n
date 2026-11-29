@@ -9,8 +9,8 @@ make start            # first run: copies .env.template, installs, runs the stan
 make run              # the standalone page on PORT (3500)
 make run.server       # the service on I18N_SERVER_PORT (3501)
 make registry.local DIR=../Ki.CL-api/.registry-local   # this service's record for a local gateway
-make translations.seed DIR=../Ki.CL/App/locales        # a repo's English by hand; also diff, prune, drop NAMESPACE=
-make translations.translate LANGUAGES="fr ja"          # translate what's missing; copy does the same from TRANSLATIONS_FROM
+make words           # this repo's English to I18N_URL, as the deploy sends it; words.prune a release later
+make translations.translate LANGUAGES="fr ja"          # translate what's missing; copy does the same from TRANSLATIONS_FROM, drop NAMESPACE= removes one
 make locales.list     # also locales.add TAG= PROMPT= and locales.remove TAG=
 make typecheck
 make lint
@@ -18,11 +18,11 @@ make lint
 
 ## Server
 
-- It owns the `locales`, `translations` and `translation_runs` collections (`Server/models.ts`). A row of `translations` is one string in one language: `accept-language`, `namespace`, `field` (its dotted path) and `value`, and for a translation, `source`, the English it was made from. A row whose `source` still matches the English is left alone, so a value fixed by hand stays until the English changes.
+- It owns the `locales`, `translations` and `translation_runs` collections (`Server/models.ts`), and only its own database user, `ki-cl-i18n`, writes them: the service, and the repair scripts run from here with this repo's `.env`. A row of `translations` is one string in one language: `accept-language`, `namespace`, `field` (its dotted path) and `value`, and for a translation, `source`, the English it was made from. A row whose `source` still matches the English is left alone, so a value fixed by hand stays until the English changes.
 - `Server/schema.graphql`: `i18nTranslations` (`@public`, and in the gateway's `WHITE_LIST_OPERATION`, since the site needs its words before it has a session) and `i18nAcceptLanguagesUpdated`. Every root field starts with `i18n`, and `Server/scripts/registry.ts check` fails one that doesn't.
 - `Server/store.ts` keeps every string in memory and reads the collections again after a minute, or at once after this service writes to them. A language is complete when it has every `en-US` field of every namespace, compared without plural endings.
 - `Server/language.ts` matches an `Accept-Language` header against the complete languages: highest `q` first, the exact region first, then the same language and script (`zh-TW` is `zh-Hant`, `es-AR` is `es`), and `en-US` last. The gateway passes the header through as the browser sent it; each service reads it as it needs.
-- Each repo's Cloud Build sends its `en-US` files to `POST /internal/english` before it deploys (the `Words` step in `cloudbuild.yaml`, the same in every repo). The service writes the English, then fills in the other languages (`Server/words.ts`): dev translates what's new or changed with the model chain; production, which has `TRANSLATIONS_FROM` set to dev's service, asks dev's `POST /internal/translations` for exactly the English it has. Either one stops quietly at a failure or the model quota.
+- Each repo sends its own `en-US` files to `POST /internal/english` with its own `scripts/words.mjs`, the same in every repo: its Cloud Build's `Words` step runs it before the deploy, and `make words` runs it against `I18N_URL`, the local service. This service never reads another repo's files. `?prune=true`, from `make words.prune`, also removes what the sent namespaces no longer have, and leaves every other namespace alone. The service writes the English, then fills in the other languages (`Server/words.ts`): dev translates what's new or changed with the model chain; production, which has `TRANSLATIONS_FROM` set to dev's service, asks dev's `POST /internal/translations` for exactly the English it has. Either one stops quietly at a failure or the model quota.
 - Other services don't read the collections. They ask `GET /internal/locales` (every language, complete or not) and `GET /internal/accept-language` (the visitor's `Accept-Language` header, passed on as it came, answered with the languages to use, best first, `en-US` last), and cache each answer for 60 seconds.
 - Cloud Scheduler calls `POST /internal/runs/nightly` every day: dev's at 08:30 UTC, just after Gemini's free quota resets, and production's at 11:30 UTC, after dev's can finish. Dev translates what's missing and production copies it. Dev never calls production.
 - English that links the site by its address (`https://dev.ki-cl.com/...`) is refused, and so is a copied translation that does: copy links a page by its path.

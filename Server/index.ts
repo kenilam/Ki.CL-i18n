@@ -93,7 +93,8 @@ async function start() {
     })
   );
 
-  // Each repo sends its English here when it deploys: `{ "<namespace>": { ...its en-US JSON file } }`.
+  // Each repo sends its English here, when it deploys and with `make words`: `{ "<namespace>": { ...its en-US JSON file } }`.
+  // `?prune=true` also removes what those namespaces no longer have. It's run a release later, since the revision still live asks for the old keys.
   app.post(
     '/internal/english',
     express.json({ limit: '5mb' }),
@@ -109,7 +110,7 @@ async function start() {
         return;
       }
 
-      const written = await seed(namespaces);
+      const written = await seed(namespaces, request.query.prune === 'true');
       const filled = await fill(
         namespaces.map(({ namespace }) => {
           return namespace;

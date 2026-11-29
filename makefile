@@ -52,18 +52,15 @@ registry.local:
 	@yarn run registry record http://localhost:3501/api > $(DIR)/services/i18n.json
 	@echo "wrote $(DIR)/services/i18n.json"
 
-# The site's words by hand, against MONGODB_DATABASE. A deployed repo sends its own English and the nightly run fills in the rest, so these are for local work and repairs.
-#   make translations.seed DIR=../Ki.CL/App/locales
+# This repo's English, sent to I18N_URL in .env the way each deploy's Words step sends it. A release later, words.prune also removes the keys the files no longer have.
+words:
+	@node --env-file-if-exists=.env scripts/words.mjs Client/src/locales
+
+words.prune:
+	@node --env-file-if-exists=.env scripts/words.mjs Client/src/locales prune
+
+# Repairs, against MONGODB_DATABASE with this service's own database user. Each repo sends its own English and the nightly run fills in the rest.
 #   make translations.translate LANGUAGES="fr ja"
-translations.seed:
-	@yarn run translations seed "$(DIR)"
-
-translations.diff:
-	@yarn run translations diff "$(DIR)"
-
-translations.prune:
-	@yarn run translations prune "$(DIR)"
-
 translations.drop:
 	@yarn run translations drop "$(NAMESPACE)"
 
