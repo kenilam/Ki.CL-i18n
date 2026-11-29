@@ -1,5 +1,8 @@
 directive @public on FIELD_DEFINITION
 
+"""Runs before the visitor has a session, so the gateway admits it without one."""
+directive @sessionless on FIELD_DEFINITION
+
 """One string of the site's writing, in one language."""
 type I18nTranslation {
   """`<accept-language>:<namespace>:<field>`."""
@@ -31,7 +34,9 @@ type Query {
   Runs without a session: the site needs its words before it can start one,
   and they are public.
   """
-  i18nTranslations(namespaces: [String!]!): [I18nTranslation!]! @public
+  i18nTranslations(namespaces: [String!]!): [I18nTranslation!]!
+    @public
+    @sessionless
 }
 
 type Subscription {

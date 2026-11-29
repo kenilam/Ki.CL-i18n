@@ -46,11 +46,13 @@ types:
 	yarn run types
 	@echo done
 
-# A record for a local gateway's registry: `make registry.local DIR=../Ki.CL-api/.registry-local`.
+# This service's record for a local gateway, in the registry folder outside every repo that the gateway reads.
+REGISTRY ?= $(HOME)/.kicl/registry
+
 registry.local:
-	@mkdir -p $(DIR)/services
-	@yarn run registry record http://localhost:3501/api > $(DIR)/services/i18n.json
-	@echo "wrote $(DIR)/services/i18n.json"
+	@mkdir -p $(REGISTRY)/services
+	@yarn run registry record http://localhost:3501/api > $(REGISTRY)/services/i18n.json
+	@echo "wrote $(REGISTRY)/services/i18n.json"
 
 # This repo's English, sent to I18N_URL in .env the way each deploy's Words step sends it. A release later, words.prune also removes the keys the files no longer have.
 words:
@@ -71,7 +73,7 @@ translations.copy:
 	@yarn run translations copy $$LANGUAGES
 
 # A string moved to a new key: its translations go with it where its English is the same.
-#   make translations.reuse FROM=common:experiment_daylight TO=daylight:experiment
+#   make translations.reuse FROM=<namespace>:<field> TO=<namespace>:<field>
 translations.reuse:
 	@yarn run translations reuse "$(FROM)" "$(TO)"
 

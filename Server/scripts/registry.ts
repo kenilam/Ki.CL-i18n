@@ -1,9 +1,8 @@
 /**
  * Keeps this service's record in the schema registry, the bucket the gateway
  * builds the supergraph from. Each service owns one record,
- * `services/<name>.json`: its name, its URL, its schema, the path the host
- * mounts it at for a service with a page, and the path of its JWKS for the
- * service that signs access tokens.
+ * `services/<name>.json`: its name, its URL, its schema, and the path of its
+ * JWKS for the service that signs access tokens.
  *
  * Run:
  *   npx tsx Server/scripts/registry.ts record <url>
@@ -32,7 +31,6 @@ import {
 
 const NAME = 'i18n';
 const PREFIX = 'i18n';
-const MOUNT: string | undefined = undefined;
 const JWKS: string | undefined = undefined;
 
 const typeDefs = parse(
@@ -48,14 +46,14 @@ interface ServiceRecord {
   name: string;
   url: string;
   sdl: string;
-  mount?: string;
   jwks?: string;
 }
 
 const LINKS = `extend schema
   @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@composeDirective"])
-  @link(url: "https://ki-cl.com/auth/v1.0", import: ["@public"])
-  @composeDirective(name: "@public")`;
+  @link(url: "https://ki-cl.com/auth/v1.0", import: ["@public", "@sessionless"])
+  @composeDirective(name: "@public")
+  @composeDirective(name: "@sessionless")`;
 
 const sdl = `${LINKS}\n\n${print(typeDefs)}`;
 
@@ -64,7 +62,6 @@ function record(url: string): ServiceRecord {
     name: NAME,
     url,
     sdl,
-    ...(MOUNT ? { mount: MOUNT } : {}),
     ...(JWKS ? { jwks: JWKS } : {}),
   };
 }

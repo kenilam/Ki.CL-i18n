@@ -4,8 +4,8 @@ import { TOKEN_HEADER } from './constants';
 type Outcome = 'ready' | 'rejected' | 'limited' | 'failed';
 
 /**
- * Ki.CL-api's session endpoint: the ExchangeToken mutation as a plain
- * request. Same origin through the dev server's proxy.
+ * The API's session route, which starts a session outside GraphQL. Same origin
+ * through the dev server's proxy.
  */
 const ENDPOINT = '/api/session';
 

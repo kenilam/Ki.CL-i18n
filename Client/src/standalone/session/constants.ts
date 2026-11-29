@@ -3,7 +3,7 @@
  * Ki.CL the host's own session does this.
  */
 
-/** Must match `TURNSTILE_ACTION` in the API's ExchangeToken resolver. */
+/** The action the API checks on the Turnstile token that starts a session. */
 const ACTION = 'exchange-token';
 
 /** The header the API reads the Turnstile token from. */
