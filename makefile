@@ -1,6 +1,5 @@
-# The dev server's port, from .env; whatever already holds it is stopped first.
-DEV_PORT := $(or $(shell grep -E '^PORT=' .env 2>/dev/null | cut -d= -f2),3500)
-SERVER_PORT := $(or $(shell grep -E '^I18N_SERVER_PORT=' .env 2>/dev/null | cut -d= -f2),3501)
+# A value from .env, read when a target needs it.
+env = $(or $(shell grep -E '^$(1)=' .env 2>/dev/null | cut -d= -f2-),$(error $(1) is not set in .env))
 
 build:
 	@echo ⌛ building...
@@ -17,14 +16,15 @@ lint:
 	yarn run lint
 	@echo done
 
+# Whatever already holds a port is stopped first.
 run:
-	@scripts/free-port.sh $(DEV_PORT)
-	@scripts/free-port.sh $(SERVER_PORT)
+	@scripts/free-port.sh $(call env,PORT)
+	@scripts/free-port.sh $(call env,I18N_SERVER_PORT)
 	@echo ⌛ running development...
 	yarn run types; yarn run serve & yarn run build:watch & yarn run development
 
 run.production:
-	@scripts/free-port.sh $(DEV_PORT)
+	@scripts/free-port.sh $(call env,PORT)
 	@echo ⌛ running production...
 	yarn run build && NODE_ENV=production yarn run serve
 
@@ -34,7 +34,7 @@ run.server:
 
 start:
 	@echo ⌛ starting...
-	@test -f .env || cp .env.template .env
+	@test -f .env || { cp .env.template .env; echo "Fill in every value in .env, then run make start again."; exit 1; }
 	yarn install
 	@$(MAKE) run
 
@@ -49,12 +49,10 @@ types:
 	@echo done
 
 # This service's record for a local gateway, in the registry folder outside every repo that the gateway reads.
-REGISTRY ?= $(HOME)/.kicl/registry
-
 registry.local:
-	@mkdir -p $(REGISTRY)/services
-	@yarn run registry record http://localhost:3501/api > $(REGISTRY)/services/i18n.json
-	@echo "wrote $(REGISTRY)/services/i18n.json"
+	@mkdir -p $(call env,REGISTRY)/services
+	@yarn run registry record $(call env,KICL_I18N_URL)/api > $(call env,REGISTRY)/services/i18n.json
+	@echo "wrote $(call env,REGISTRY)/services/i18n.json"
 
 # This repo's English, sent to I18N_URL in .env the way each deploy's Words step sends it. A release later, words.prune also removes the keys the files no longer have.
 words:

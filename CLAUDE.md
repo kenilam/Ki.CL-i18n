@@ -5,10 +5,10 @@ Ki.CL-i18n owns everything about the site's languages: a GraphQL subgraph behind
 ## Commands
 
 ```bash
-make start            # first run: copies .env.template, installs, runs the standalone page
-make run              # the standalone page on PORT (3500), with this service (`yarn serve`) and the remote's watch build (`yarn build:watch`)
-make run.server       # the service on I18N_SERVER_PORT (3501)
-make registry.local   # this service's record in the local registry, ~/.kicl/registry, for a local api
+make start            # first run: copies .env.template to .env and stops for you to fill it in; then installs and runs the standalone page
+make run              # the standalone page on PORT, with this service (`yarn serve`) and the remote's watch build (`yarn build:watch`)
+make run.server       # the service on I18N_SERVER_PORT
+make registry.local   # this service's record, at KICL_I18N_URL, in the local registry folder at REGISTRY, for a local api
 make words           # this repo's English to I18N_URL, as the deploy sends it; words.prune a release later
 make translations.translate LANGUAGES="fr ja"          # translate what's missing; copy does the same from TRANSLATIONS_FROM, drop NAMESPACE= removes one
 make translations.reuse FROM=ns:field TO=ns:field     # a string moved to a new key: copy its translations made from the same English; nest rewrites the strings that nest it
@@ -16,6 +16,17 @@ make locales.list     # also locales.add TAG= PROMPT= and locales.remove TAG=
 make typecheck
 make lint
 ```
+
+## Environment
+
+Every value that changes between machines or deployments comes from `.env`, and `.env.template` lists the names, each to be filled in or, where it's optional below, left empty. The dev server (`Client/vite.config.ts`), the service and its scripts (`Server/environment.ts`), `Client/scripts/types.ts` and `scripts/words.mjs` each read what they need, and stop at startup with `<NAME> is not set in .env` when one is missing. A build needs none of them. On Cloud Run the service's values are set on the service.
+
+- `PORT` is the standalone page's port. `I18N_SERVER_PORT` is this service's, since the page holds `PORT` locally. Cloud Run sets only `PORT`, and the service takes it there.
+- `KICL_API_URL` is the api the page's `/api` goes to, such as dev's, and `TURNSTILE_SITE_KEY` is that api's Turnstile site key. Left empty, the page runs its own slim api, which reads the service records from the registry folder at `REGISTRY` (a leading `~` is your home folder).
+- `KICL_API_CLIENT_URL` and `KICL_DESIGN_URL` are the units the page places at `/api/client` and `/design`, and where `make types` downloads their types. `KICL_CORE_URL` is core, for `/assets`. `KICL_I18N_URL` is this repo's own service, for `/i18n`, and the address `make registry.local` records.
+- `MONGODB_ATLAS_URI` and `MONGODB_DATABASE` hold the `locales`, `translations` and `translation_runs` collections, as this service's own database user, `ki-cl-i18n` (the secret `mongodb-atlas-uri-i18n`); locally it's the same database as core.
+- `I18N_URL` is this service on this machine, where `make words` sends this repo's English.
+- Optional: `TRANSLATIONS_FROM` is the dev service that production copies translations from, since production never translates, and where `make translations.copy` copies from. Left empty, the service translates. `GRAPHQL_INTROSPECTION=true` opens the schema. The model keys, `GEMINI_API_KEY`, `OPENAI_API_KEY` and `GROQ_API_KEY` with `GROQ_TEXT_MODEL`, make the chain that translates, Gemini first, and a provider without its key is skipped. `GEMINI_TEXT_MODEL` and `GEMINI_TEXT_MODELS` keep the defaults in code when they're empty.
 
 ## Server
 
@@ -41,4 +52,4 @@ make lint
 
 `Client/src/standalone` is the page this repo runs on its own, at the root of `Client/index.html`, so `yarn development` and the build both land on it. The same Vite config places the other units the way Ki.CL does (`Client/src/standalone/units.ts`). `/api/client` and `/design` go to the units at `KICL_API_CLIENT_URL` and `KICL_DESIGN_URL`, and `/i18n` goes to this repo's own service, so the remote's build loads from `/i18n/client` and its graph answers at `/i18n/api`. In development `Client/src/standalone/remotes.ts` points every remote registration, the remotes' own included, at those addresses.
 
-The page imports the remote's own source, so it updates as it's edited, and sets up i18next the way any consumer would. `/api` is a slim api inside the dev server (`Client/src/standalone/api.ts`). It composes this service and identity from `~/.kicl/registry`, so each runs on this machine with `make registry.local` done, and `/api/session` asks identity for an anonymous session when the access token is missing. It runs none of the site api's checks, since nothing outside this machine reaches it. It only runs with an empty `KICL_API_URL`: by default `/api` goes to dev's api, and so do the API's client, the design system, the languages and `/assets`, while the page's code and this unit's own service stay on this machine. Point any of them at this machine while you work on it. Dev's api wants a Turnstile pass for a new session, so only then does the page get `TURNSTILE_SITE_KEY` and show the check. The page uses the API's client (`api/client`) for the switcher's subscription, as Ki.CL does. The page sits at `/`, since `/i18n` is this unit's address. `/assets` goes to core, at `KICL_CORE_URL`.
+The page imports the remote's own source, so it updates as it's edited, and sets up i18next the way any consumer would. `/api` is a slim api inside the dev server (`Client/src/standalone/api.ts`). It composes this service and identity from the registry folder at `REGISTRY`, so each runs on this machine with `make registry.local` done, and `/api/session` asks identity for an anonymous session when the access token is missing. It runs none of the site api's checks, since nothing outside this machine reaches it. It only runs with an empty `KICL_API_URL`. Set, `/api` goes there instead, such as to dev's api, and since that api wants a Turnstile pass for a new session, only then does the page get `TURNSTILE_SITE_KEY` and show the check. The API's client, the design system and `/assets` come from wherever `.env` points them, dev's or this machine's, while the page's code and this unit's own service stay on this machine. The page uses the API's client (`api/client`) for the switcher's subscription, as Ki.CL does. The page sits at `/`, since `/i18n` is this unit's address. `/assets` goes to core, at `KICL_CORE_URL`.
