@@ -12,11 +12,11 @@
  * translate run; it shows in the switcher once every string is translated.
  * `remove` deletes the locale and its strings.
  */
-import 'server/environment.js';
+import '@/environment.js';
 import mongoose from 'mongoose';
-import { connect as connectDatabase } from 'server/database.js';
-import { isCanonical, Locales, Translations } from 'server/models.js';
-import { SOURCE } from 'server/language.js';
+import { connect as connectDatabase } from '@/database.js';
+import { isCanonical, Locales, Translations } from '@/models.js';
+import { SOURCE } from '@/language.js';
 
 const USAGE =
   'Usage: locales.ts list | seed | add <tag> [prompt] | remove <tag>';

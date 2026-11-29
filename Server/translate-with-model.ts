@@ -1,9 +1,17 @@
-import { runProviderFailover } from 'server/ai/failover.js';
-import { ProviderLimitError } from 'server/ai/provider-limit-error.js';
-import { chatGemini, isGeminiTextConfigured, resolveGeminiTextModels } from 'server/ai/text/gemini.js';
-import { chatGroq, isGroqTextConfigured, resolveGroqTextModel } from 'server/ai/text/groq.js';
-import { chatOpenAi, isOpenAiTextConfigured } from 'server/ai/text/openai.js';
-import type { TextChatOptions } from 'server/ai/types.js';
+import { runProviderFailover } from '@/ai/failover.js';
+import { ProviderLimitError } from '@/ai/provider-limit-error.js';
+import {
+  chatGemini,
+  isGeminiTextConfigured,
+  resolveGeminiTextModels,
+} from '@/ai/text/gemini.js';
+import {
+  chatGroq,
+  isGroqTextConfigured,
+  resolveGroqTextModel,
+} from '@/ai/text/groq.js';
+import { chatOpenAi, isOpenAiTextConfigured } from '@/ai/text/openai.js';
+import type { TextChatOptions } from '@/ai/types.js';
 
 // Large enough for a whole namespace in one request, since free tiers count requests. `design-docs`, the largest, is about 100,000.
 const CHUNK_CHARACTERS = 120_000;
@@ -14,10 +22,17 @@ const RATE_LIMIT_WAIT_MS = 60_000;
 const RATE_LIMIT_WAITS = 3;
 
 const PLURAL = /_(zero|one|two|few|many|other)$/;
-const TOKEN = /\{\{\s*\w+\s*\}\}|\$t\([^)]*\)|\{\w+\}|`[^`]*`|\]\([^)]*\)|\*\*|<\/?[\w-]+\s*\/?>/g;
+const TOKEN =
+  /\{\{\s*\w+\s*\}\}|\$t\([^)]*\)|\{\w+\}|`[^`]*`|\]\([^)]*\)|\*\*|<\/?[\w-]+\s*\/?>/g;
 
-function system(acceptLanguage: string, namespace: string, prompt = ''): string {
-  const name = new Intl.DisplayNames(['en'], { type: 'language' }).of(acceptLanguage);
+function system(
+  acceptLanguage: string,
+  namespace: string,
+  prompt = ''
+): string {
+  const name = new Intl.DisplayNames(['en'], { type: 'language' }).of(
+    acceptLanguage
+  );
 
   return [
     `You translate the interface text of the website ki-cl.com from English into ${name} (${acceptLanguage}).`,
@@ -63,7 +78,7 @@ async function ask(
   acceptLanguage: string,
   namespace: string,
   strings: Record<string, string>,
-  prompt?: string,
+  prompt?: string
 ): Promise<Record<string, unknown>> {
   const options: TextChatOptions = {
     system: system(acceptLanguage, namespace, prompt),
@@ -98,13 +113,16 @@ async function ask(
         },
       },
     ],
-    'translation',
+    'translation'
   );
 
   return parse(reply);
 }
 
-function check(strings: Record<string, string>, answer: Record<string, unknown>): Map<string, string> {
+function check(
+  strings: Record<string, string>,
+  answer: Record<string, unknown>
+): Map<string, string> {
   const valid = new Map<string, string>();
 
   for (const [field, english] of Object.entries(strings)) {
@@ -151,8 +169,12 @@ export async function translateWithModel(
   acceptLanguage: string,
   namespace: string,
   strings: Map<string, string>,
-  prompt?: string,
-): Promise<{ translated: Map<string, string>; failed: string[]; limited: boolean }> {
+  prompt?: string
+): Promise<{
+  translated: Map<string, string>;
+  failed: string[];
+  limited: boolean;
+}> {
   const translated = new Map<string, string>();
   let limited = false;
 
@@ -162,7 +184,11 @@ export async function translateWithModel(
     let pending = part;
     let waits = 0;
 
-    for (let attempt = 0; attempt < 2 && Object.keys(pending).length > 0; attempt += 1) {
+    for (
+      let attempt = 0;
+      attempt < 2 && Object.keys(pending).length > 0;
+      attempt += 1
+    ) {
       let answer: Record<string, unknown> = {};
 
       try {
@@ -172,7 +198,9 @@ export async function translateWithModel(
           if (error.retryable && waits < RATE_LIMIT_WAITS) {
             waits += 1;
             attempt -= 1;
-            console.log(`${acceptLanguage}/${namespace}: waiting a minute for the rate limit.`);
+            console.log(
+              `${acceptLanguage}/${namespace}: waiting a minute for the rate limit.`
+            );
             await new Promise((resolve) => {
               setTimeout(resolve, RATE_LIMIT_WAIT_MS);
             });
@@ -183,7 +211,9 @@ export async function translateWithModel(
           break;
         }
 
-        console.warn(`${acceptLanguage}/${namespace}: ${error instanceof Error ? error.message : String(error)}`);
+        console.warn(
+          `${acceptLanguage}/${namespace}: ${error instanceof Error ? error.message : String(error)}`
+        );
 
         // A reply cut off at the model's output limit isn't valid JSON, so this part goes again in two halves.
         const fields = Object.entries(pending);
@@ -191,7 +221,10 @@ export async function translateWithModel(
         if (error instanceof SyntaxError && fields.length > 1) {
           const middle = Math.ceil(fields.length / 2);
 
-          parts.push(Object.fromEntries(fields.slice(0, middle)), Object.fromEntries(fields.slice(middle)));
+          parts.push(
+            Object.fromEntries(fields.slice(0, middle)),
+            Object.fromEntries(fields.slice(middle))
+          );
           pending = {};
         }
       }
@@ -205,7 +238,7 @@ export async function translateWithModel(
       pending = Object.fromEntries(
         Object.entries(pending).filter(([field]) => {
           return !valid.has(field);
-        }),
+        })
       );
     }
 

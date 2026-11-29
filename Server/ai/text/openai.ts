@@ -1,5 +1,5 @@
-import { throwIfProviderLimitError } from 'server/ai/provider-limit-error.js';
-import type { OpenAIChatResponse, TextChatOptions } from 'server/ai/types.js';
+import { throwIfProviderLimitError } from '@/ai/provider-limit-error.js';
+import type { OpenAIChatResponse, TextChatOptions } from '@/ai/types.js';
 
 const OPENAI_CHAT_URL = 'https://api.openai.com/v1/chat/completions';
 const DEFAULT_MODEL = 'gpt-4o-mini';
@@ -10,7 +10,7 @@ export function isOpenAiTextConfigured(): boolean {
 }
 
 export async function chatOpenAi(
-  options: TextChatOptions & { model?: string },
+  options: TextChatOptions & { model?: string }
 ): Promise<string> {
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   if (!apiKey) {
@@ -37,9 +37,10 @@ export async function chatOpenAi(
   const payload = (await response.json()) as OpenAIChatResponse;
 
   if (!response.ok) {
-    const message = payload.error?.message
-      ?? payload.error?.code
-      ?? `OpenAI HTTP ${response.status}`;
+    const message =
+      payload.error?.message ??
+      payload.error?.code ??
+      `OpenAI HTTP ${response.status}`;
     throwIfProviderLimitError(message, PROVIDER);
     throw new Error(message);
   }
@@ -52,7 +53,9 @@ export async function chatOpenAi(
   return text.replace(/^["']|["']$/g, '');
 }
 
-export async function generateDescriptionOpenAi(prompt: string): Promise<string> {
+export async function generateDescriptionOpenAi(
+  prompt: string
+): Promise<string> {
   return chatOpenAi({
     system:
       'You write concise, accurate natural-history blurbs. Reply with the description only.',
