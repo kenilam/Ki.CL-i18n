@@ -1,5 +1,8 @@
 import { SOURCE } from 'server/language.js';
 import { Translations } from 'server/models.js';
+import * as words from 'server/words.js';
+
+import * as plurals from './plurals.js';
 
 type Key = { namespace: string; field: string };
 
@@ -20,6 +23,20 @@ const keyOf = (text: string): Key => {
  */
 export async function reuse(from: string, to: string): Promise<string> {
   const target = keyOf(to);
+  const forms =
+    (await words.englishOf([target.namespace])).get(target.namespace) ??
+    new Map<string, string>();
+
+  if (plurals.baseOf({ english: forms, field: target.field })) {
+    const copied = await plurals.reuse({
+      english: forms,
+      from: keyOf(from),
+      to: target,
+    });
+
+    return `${from} to ${to}, every form: ${copied} copied.`;
+  }
+
   const english = await Translations.findOne(
     { 'accept-language': SOURCE, ...target },
     'value'
