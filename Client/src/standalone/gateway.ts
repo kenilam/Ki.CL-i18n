@@ -47,6 +47,14 @@ const supergraph = async () => {
   return result.supergraphSdl;
 };
 
+const expires = (token: string) => {
+  const { exp } = JSON.parse(
+    Buffer.from(token.split('.')[1] ?? '', 'base64url').toString()
+  ) as { exp?: number };
+
+  return exp ? `; Expires=${new Date(exp * 1000).toUTCString()}` : '';
+};
+
 const session = async (cookie = '') => {
   if (/(?:^|;\s*)access_token=/.test(cookie)) {
     return [];
@@ -66,7 +74,7 @@ const session = async (cookie = '') => {
   >;
 
   return COOKIES.map((name) => {
-    return `${name}=${encodeURIComponent(tokens[name])}; Path=/; SameSite=Lax${name === 'aud' ? '' : '; HttpOnly'}`;
+    return `${name}=${encodeURIComponent(tokens[name])}; Path=/; SameSite=Lax${name === 'aud' ? '' : '; HttpOnly'}${name === 'access_token' ? expires(tokens[name]) : ''}`;
   });
 };
 
