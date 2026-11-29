@@ -70,6 +70,15 @@ translations.translate:
 translations.copy:
 	@yarn run translations copy $$LANGUAGES
 
+# A string moved to a new key: its translations go with it where its English is the same.
+#   make translations.reuse FROM=common:experiment_daylight TO=daylight:experiment
+translations.reuse:
+	@yarn run translations reuse "$(FROM)" "$(TO)"
+
+# Strings that nest a moved one, `$$t(<FROM>)`, made to nest the new key in every language, before its repo sends its English.
+translations.nest:
+	@yarn run translations nest "$(FROM)" "$(TO)"
+
 # The languages the site is translated into, one row of `locales` each. TAG and PROMPT reach the script through the environment, so nothing in them runs as shell.
 #   make locales.add TAG=it-CH PROMPT="An optional note for the translation prompt."
 locales.list:
