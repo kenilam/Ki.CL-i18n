@@ -4,10 +4,10 @@ import { SOURCE } from './language.js';
 import { Locales, TranslationRuns, Translations } from './models.js';
 import { translateWithModel } from './translate-with-model.js';
 
-export type Locale = { tag: string; prompt?: string };
-export type Namespace = { namespace: string; fields: Map<string, string> };
-export type Wanted = Map<string, { english: string; source: string }>;
-export type Row = {
+type Locale = { tag: string; prompt?: string };
+type Namespace = { namespace: string; fields: Map<string, string> };
+type Wanted = Map<string, { english: string; source: string }>;
+type Row = {
   acceptLanguage: string;
   namespace: string;
   field: string;
@@ -28,12 +28,12 @@ const SITE_ADDRESS = /https?:\/\/([a-z0-9-]+\.)*ki-cl\.com/i;
 
 const AUDIENCE = 'ki-cl-subgraphs';
 
-export const isBranch = (value: unknown): value is Branch => {
+const isBranch = (value: unknown): value is Branch => {
   return typeof value === 'object' && value !== null;
 };
 
 /** Every string in a namespace, by its dotted path. A list's items are numbered: `lines.0`. */
-export function flatten(
+function flatten(
   branch: Branch,
   name: string,
   path: string[] = [],
@@ -89,7 +89,7 @@ export function namespacesOf(body: unknown): Namespace[] {
  * language's own plural forms, and their `source` is all the English forms, so
  * a change to any of them marks every form stale.
  */
-export function wanted(
+function wanted(
   english: Map<string, string>,
   acceptLanguage: string
 ): Wanted {
