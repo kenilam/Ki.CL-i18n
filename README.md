@@ -15,7 +15,11 @@ The languages of [ki-cl.com](https://ki-cl.com): a GraphQL subgraph that keeps e
 import i18next from 'i18next';
 import { backend, LanguageSelect } from 'i18n';
 
-i18next.use(backend).init({ backend: { fallback: async (_language, namespace) => bundledEnglish[namespace] } });
+i18next.use(backend).init({
+  backend: {
+    fallback: async (_language, namespace) => bundledEnglish[namespace],
+  },
+});
 
 <LanguageSelect />;
 ```
@@ -29,7 +33,7 @@ make start   # first run: copies .env.template, installs, and runs the standalon
 make run.server   # the service on I18N_SERVER_PORT (3501)
 ```
 
-The standalone page needs a Ki.CL gateway at `KICL_BACKEND_URL` that knows this service: `make registry.local` writes this service's record to the local registry, `~/.kicl/registry`, which a local gateway reads.
+The standalone page needs a Ki.CL gateway that knows this service: `make registry.local` writes this service's record to the local registry, `~/.kicl/registry`, which a local gateway reads.
 
 ## Release
 

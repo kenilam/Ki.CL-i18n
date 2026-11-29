@@ -6,7 +6,7 @@ Ki.CL-i18n owns everything about the site's languages: a GraphQL subgraph behind
 
 ```bash
 make start            # first run: copies .env.template, installs, runs the standalone page
-make run              # the standalone page on PORT (3500)
+make run              # the standalone page on PORT (3500), with this service (`yarn serve`) and the remote's watch build (`yarn build:watch`)
 make run.server       # the service on I18N_SERVER_PORT (3501)
 make registry.local   # this service's record in the local registry, ~/.kicl/registry, for a local gateway
 make words           # this repo's English to I18N_URL, as the deploy sends it; words.prune a release later
@@ -34,6 +34,11 @@ make lint
 - `Client/src/index.ts` is the remote's one entry: `LanguageSelect`, `backend`, `loadTranslations`, `chooseLanguage` and `rememberedLanguage`.
 - `backend` reads each namespace through `i18nTranslations` with `fetch`, so it works before the consumer has a session. The consumer plugs it into its own i18next and passes its English fallback in the backend options; the remote never calls `init`.
 - `LanguageSelect` subscribes to `i18nAcceptLanguagesUpdated` through the consumer's Apollo client. An incomplete language shows as such and can't be picked, unless it is the page's language.
-- `Client/src/standalone`: the page this repo serves on its own, at `/client/`, with its own session gate and Apollo client, set up the way any consumer would set up i18next.
 - Words: `Client/src/locales/en-US/i18n.json` holds the switcher's and the standalone page's.
 - The service answers at its own root (`/api`, `/client`, `/internal/*`), and Ki.CL strips its own prefix before forwarding.
+
+## Standalone
+
+`Client/src/standalone` is the page this repo runs on its own, at the root of `Client/index.html`, so `yarn development` and the build both land on it. The same Vite config places the other units the way Ki.CL does (`Client/src/standalone/units.ts`). `/api/client` and `/design` go to the units at `KICL_API_URL` and `KICL_DESIGN_URL`, and `/i18n` goes to this repo's own service, so the remote's build loads from `/i18n/client` and its graph answers at `/i18n/api`. In development `Client/src/standalone/remotes.ts` points every remote registration, the remotes' own included, at those addresses.
+
+The page imports the remote's own source, so it updates as it's edited, and sets up i18next the way any consumer would. `/api` is a slim gateway inside the dev server (`Client/src/standalone/gateway.ts`). It composes this service and identity from `~/.kicl/registry`, so each runs on this machine with `make registry.local` done, and `/api/session` asks identity for an anonymous session when the access token is missing. It runs none of the site gateway's checks, since nothing outside this machine reaches it. The page uses the API's client (`api/client`) for the switcher's subscription, as Ki.CL does. The page sits at `/`, since `/i18n` is this unit's address. `/assets` goes to core, at `KICL_CORE_URL`.

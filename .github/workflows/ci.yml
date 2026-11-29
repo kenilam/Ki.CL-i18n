@@ -29,9 +29,9 @@ jobs:
 
       - run: yarn lint
 
-      # The server only: the client's types come from the remotes, which a
-      # runner can't download without a client token.
-      - run: yarn workspace @ki-cl/i18n-server run typecheck
+      # The server only: the client's types come from the other units, which
+      # don't run on a runner.
+      - run: yarn workspace server run typecheck
 
       # The federated module the Ki.CL host loads at runtime.
       - run: yarn build

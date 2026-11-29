@@ -23,4 +23,4 @@ ENV NODE_ENV=production
 
 EXPOSE 8080
 
-CMD ["yarn", "tsx", "--tsconfig", "Server/tsconfig.json", "Server/index.ts"]
+CMD ["yarn", "serve"]
