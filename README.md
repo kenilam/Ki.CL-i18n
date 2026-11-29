@@ -33,7 +33,7 @@ make start   # first run: copies .env.template, installs, and runs the standalon
 make run.server   # the service on I18N_SERVER_PORT (3501)
 ```
 
-The standalone page needs a Ki.CL gateway that knows this service: `make registry.local` writes this service's record to the local registry, `~/.kicl/registry`, which a local gateway reads.
+The standalone page needs a Ki.CL api that knows this service: `make registry.local` writes this service's record to the local registry, `~/.kicl/registry`, which a local api reads.
 
 ## Release
 

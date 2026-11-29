@@ -78,9 +78,9 @@ const session = async (cookie = '') => {
   });
 };
 
-const gateway = (): Plugin => {
+const api = (): Plugin => {
   return {
-    name: 'standalone-gateway',
+    name: 'standalone-api',
     apply: 'serve',
     configureServer(server) {
       const runtime = createGatewayRuntime({
@@ -176,4 +176,4 @@ const gateway = (): Plugin => {
   };
 };
 
-export { gateway };
+export { api };

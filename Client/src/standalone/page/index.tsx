@@ -16,7 +16,13 @@ const Page: React.FunctionComponent = () => {
 
   return (
     <Layout gap='wide' justifyItems='start'>
-      <main className={classNames('kicl-max-inline-size-columns-8', 'kicl-margin-inline-auto', 'kicl-padding-inline-wide')}>
+      <main
+        className={classNames(
+          'kicl-max-inline-size-columns-8',
+          'kicl-margin-inline-auto',
+          'kicl-padding-inline-wide'
+        )}
+      >
         <Heading is='h1'>{t('standalone_title')}</Heading>
         <Text>{t('standalone_description')}</Text>
         <LanguageSelect inline={false} />
