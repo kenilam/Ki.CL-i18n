@@ -22,15 +22,15 @@ const refresh = () => {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      operationName: 'kicl_refreshToken',
-      query: 'mutation kicl_refreshToken { refreshToken }',
+      operationName: 'kicl_identityRefreshToken',
+      query: 'mutation kicl_identityRefreshToken { identityRefreshToken }',
     }),
   })
     .then((response) => {
       return response.json();
     })
-    .then((body: { data?: { refreshToken?: boolean | null } }) => {
-      return body.data?.refreshToken === true;
+    .then((body: { data?: { identityRefreshToken?: boolean | null } }) => {
+      return body.data?.identityRefreshToken === true;
     })
     .catch(() => {
       return false;
