@@ -1,12 +1,17 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { defineConfig, loadEnv, type ProxyOptions } from 'vite';
+import {
+  defineConfig,
+  loadEnv,
+  type ProxyOptions,
+  type ServerOptions,
+} from 'vite';
 import react from '@vitejs/plugin-react';
 import { federation } from '@module-federation/vite';
 import { compression } from 'vite-plugin-compression2';
 
-import { gateway } from './src/standalone/gateway';
+import { api } from './src/standalone/api';
 import { UNITS } from './src/standalone/units';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -31,16 +36,46 @@ const route = (
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, envDir, '');
-  const service =
-    env[UNITS.i18n.env] || `http://localhost:${env.I18N_SERVER_PORT || 3501}`;
+  const read = (name: string) => {
+    const value = env[name];
+
+    if (!value) {
+      throw new Error(`${name} is not set in .env`);
+    }
+
+    return value;
+  };
+  const apiUrl = env.KICL_API_URL;
+  // The dev server's values are read only when it serves, so a build runs without them, as in CI and the image.
+  const serve = command === 'serve';
+  const server = (): ServerOptions => {
+    const service = read(UNITS.i18n.env);
+
+    return {
+      port: Number(read('PORT')),
+      strictPort: true,
+      proxy: {
+        ...route('/api/client', read(UNITS.api.env), '/client'),
+        ...(apiUrl ? route('/api', apiUrl) : {}),
+        ...route(UNITS.i18n.address, service),
+        ...route(UNITS.design.address, read(UNITS.design.env)),
+        ...route('/assets', read('KICL_CORE_URL'), '/assets'),
+      },
+    };
+  };
 
   return {
     base: './',
+    define: {
+      'import.meta.env.TURNSTILE_SITE_KEY': JSON.stringify(
+        apiUrl ? read('TURNSTILE_SITE_KEY') : ''
+      ),
+    },
     envDir,
     plugins: [
       // A .gz and a .br beside each built file, which the server sends as they are.
       compression({ algorithms: ['gzip', 'brotliCompress'] }),
-      gateway(),
+      serve && !apiUrl ? api(read('REGISTRY')) : null,
       react(),
       federation({
         name: 'i18n',
@@ -48,10 +83,9 @@ export default defineConfig(({ command, mode }) => {
         filename: 'remoteEntry.js',
         // The views' CSS ships with the remote, so Ki.CL gets it too.
         bundleAllCSS: true,
-        runtimePlugins:
-          command === 'serve'
-            ? [path.resolve(root, 'src/standalone/remotes.ts')]
-            : [],
+        runtimePlugins: serve
+          ? [path.resolve(root, 'src/standalone/remotes.ts')]
+          : [],
         // A consumer plugs in `backend` and places `LanguageSelect`: `import { LanguageSelect } from 'i18n'`.
         exposes: {
           '.': './src/index.ts',
@@ -96,27 +130,7 @@ export default defineConfig(({ command, mode }) => {
         { find: /^i18n\//, replacement: `${path.resolve(root, 'src')}/` },
       ],
     },
-    server: {
-      port: Number(env.PORT) || 3500,
-      strictPort: true,
-      proxy: {
-        ...route(
-          '/api/client',
-          env[UNITS.api.env] || UNITS.api.local,
-          '/client'
-        ),
-        ...route(UNITS.i18n.address, service),
-        ...route(
-          UNITS.design.address,
-          env[UNITS.design.env] || UNITS.design.local
-        ),
-        ...route(
-          '/assets',
-          env.KICL_CORE_URL || 'http://localhost:3110',
-          '/assets'
-        ),
-      },
-    },
+    server: serve ? server() : {},
     build: {
       modulePreload: false,
       outDir: 'dist',

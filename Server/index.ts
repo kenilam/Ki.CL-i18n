@@ -9,7 +9,7 @@ import express from 'express';
 import { useServer } from 'graphql-ws/use/ws';
 import { WebSocketServer } from 'ws';
 
-import './environment.js';
+import * as environment from './environment.js';
 import { connect } from './database.js';
 import { precompressed } from './precompressed.js';
 import { schema, type Context } from './schema.js';
@@ -26,7 +26,6 @@ import {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const PORT = Number(process.env.I18N_SERVER_PORT || process.env.PORT) || 3501;
 const DIST = path.join(root, 'Client/dist');
 
 /** Set in production only: the dev service it copies translations from, since production never translates. */
@@ -180,9 +179,9 @@ async function start() {
     })
   );
 
-  httpServer.listen(PORT, () => {
+  httpServer.listen(environment.PORT, () => {
     console.log(
-      `i18n on ${PORT}${TRANSLATIONS_FROM ? `, copying from ${TRANSLATIONS_FROM}` : ', translating'}`
+      `i18n on ${environment.PORT}${TRANSLATIONS_FROM ? `, copying from ${TRANSLATIONS_FROM}` : ', translating'}`
     );
   });
 }

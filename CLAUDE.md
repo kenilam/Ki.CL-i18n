@@ -1,14 +1,14 @@
 # CLAUDE.md
 
-Ki.CL-i18n owns everything about the site's languages: a GraphQL subgraph behind [Ki.CL-api](https://github.com/kenilam/Ki.CL-api)'s gateway, and the `i18n` remote, with the language switcher and the i18next backend. The rules in `Ki.CL/CLAUDE.md` apply here too. The design is under "Languages" in `federation-plan.md` at the root of the workspace.
+Ki.CL-i18n owns everything about the site's languages: a GraphQL subgraph behind [Ki.CL-api](https://github.com/kenilam/Ki.CL-api), and the `i18n` remote, with the language switcher and the i18next backend. The rules in `Ki.CL/CLAUDE.md` apply here too. The design is under "Languages" in `federation-plan.md` at the root of the workspace.
 
 ## Commands
 
 ```bash
-make start            # first run: copies .env.template, installs, runs the standalone page
-make run              # the standalone page on PORT (3500), with this service (`yarn serve`) and the remote's watch build (`yarn build:watch`)
-make run.server       # the service on I18N_SERVER_PORT (3501)
-make registry.local   # this service's record in the local registry, ~/.kicl/registry, for a local gateway
+make start            # first run: copies .env.template to .env and stops for you to fill it in; then installs and runs the standalone page
+make run              # the standalone page on PORT, with this service (`yarn serve`) and the remote's watch build (`yarn build:watch`)
+make run.server       # the service on I18N_SERVER_PORT
+make registry.local   # this service's record, at KICL_I18N_URL, in the local registry folder at REGISTRY, for a local api
 make words           # this repo's English to I18N_URL, as the deploy sends it; words.prune a release later
 make translations.translate LANGUAGES="fr ja"          # translate what's missing; copy does the same from TRANSLATIONS_FROM, drop NAMESPACE= removes one
 make translations.reuse FROM=ns:field TO=ns:field     # a string moved to a new key: copy its translations made from the same English; nest rewrites the strings that nest it
@@ -17,17 +17,28 @@ make typecheck
 make lint
 ```
 
+## Environment
+
+Every value that changes between machines or deployments comes from `.env`, and `.env.template` lists the names, each to be filled in or, where it's optional below, left empty. The dev server (`Client/vite.config.ts`), the service and its scripts (`Server/environment.ts`), `Client/scripts/types.ts` and `scripts/words.mjs` each read what they need, and stop at startup with `<NAME> is not set in .env` when one is missing. A build needs none of them. On Cloud Run the service's values are set on the service.
+
+- `PORT` is the standalone page's port. `I18N_SERVER_PORT` is this service's, since the page holds `PORT` locally. Cloud Run sets only `PORT`, and the service takes it there.
+- `KICL_API_URL` is the api the page's `/api` goes to, such as dev's, and `TURNSTILE_SITE_KEY` is that api's Turnstile site key. Left empty, the page runs its own slim api, which reads the service records from the registry folder at `REGISTRY` (a leading `~` is your home folder).
+- `KICL_API_CLIENT_URL` and `KICL_DESIGN_URL` are the units the page places at `/api/client` and `/design`, and where `make types` downloads their types. `KICL_CORE_URL` is core, for `/assets`. `KICL_I18N_URL` is this repo's own service, for `/i18n`, and the address `make registry.local` records.
+- `MONGODB_ATLAS_URI` and `MONGODB_DATABASE` hold the `locales`, `translations` and `translation_runs` collections, as this service's own database user, `ki-cl-i18n` (the secret `mongodb-atlas-uri-i18n`); locally it's the same database as core.
+- `I18N_URL` is this service on this machine, where `make words` sends this repo's English.
+- Optional: `TRANSLATIONS_FROM` is the dev service that production copies translations from, since production never translates, and where `make translations.copy` copies from. Left empty, the service translates. `GRAPHQL_INTROSPECTION=true` opens the schema. The model keys, `GEMINI_API_KEY`, `OPENAI_API_KEY` and `GROQ_API_KEY` with `GROQ_TEXT_MODEL`, make the chain that translates, Gemini first, and a provider without its key is skipped. `GEMINI_TEXT_MODEL` and `GEMINI_TEXT_MODELS` keep the defaults in code when they're empty.
+
 ## Server
 
 - It owns the `locales`, `translations` and `translation_runs` collections (`Server/models.ts`), and only its own database user, `ki-cl-i18n`, writes them: the service, and the repair scripts run from here with this repo's `.env`. A row of `translations` is one string in one language: `accept-language`, `namespace`, `field` (its dotted path) and `value`, and for a translation, `source`, the English it was made from. A row whose `source` still matches the English is left alone, so a value fixed by hand stays until the English changes.
-- `Server/schema.graphql`: `i18nTranslations` (`@public`, and in the gateway's `WHITE_LIST_OPERATION`, since the site needs its words before it has a session) and `i18nAcceptLanguagesUpdated`. Every root field starts with `i18n`, and `Server/scripts/registry.ts check` fails one that doesn't.
+- `Server/schema.graphql`: `i18nTranslations` (`@public`, and in the api's `WHITE_LIST_OPERATION`, since the site needs its words before it has a session) and `i18nAcceptLanguagesUpdated`. Every root field starts with `i18n`, and `Server/scripts/registry.ts check` fails one that doesn't.
 - `Server/store.ts` keeps every string in memory and reads the collections again after a minute, or at once after this service writes to them. A language is complete when it has every `en-US` field of every namespace, compared without plural endings.
-- `Server/language.ts` matches an `Accept-Language` header against the complete languages: highest `q` first, the exact region first, then the same language and script (`zh-TW` is `zh-Hant`, `es-AR` is `es`), and `en-US` last. The gateway passes the header through as the browser sent it; each service reads it as it needs.
+- `Server/language.ts` matches an `Accept-Language` header against the complete languages: highest `q` first, the exact region first, then the same language and script (`zh-TW` is `zh-Hant`, `es-AR` is `es`), and `en-US` last. The api passes the header through as the browser sent it; each service reads it as it needs.
 - Each repo sends its own `en-US` files to `POST /internal/english` with its own `scripts/words.mjs`, the same in every repo: its Cloud Build's `Words` step runs it before the deploy, and `make words` runs it against `I18N_URL`, the local service. This service never reads another repo's files. `?prune=true`, from `make words.prune`, also removes what the sent namespaces no longer have, and leaves every other namespace alone. The service writes the English, then fills in the other languages (`Server/words.ts`): dev translates what's new or changed with the model chain; production, which has `TRANSLATIONS_FROM` set to dev's service, asks dev's `POST /internal/translations` for exactly the English it has. Either one stops quietly at a failure or the model quota.
 - Other services don't read the collections. They ask `GET /internal/locales` (every language, complete or not) and `GET /internal/accept-language` (the visitor's `Accept-Language` header, passed on as it came, answered with the languages to use, best first, `en-US` last), and cache each answer for 60 seconds.
 - Cloud Scheduler calls `POST /internal/runs/nightly` every day: dev's at 08:30 UTC, just after Gemini's free quota resets, and production's at 11:30 UTC, after dev's can finish. Dev translates what's missing and production copies it. Dev never calls production.
 - English that links the site by its address (`https://dev.ki-cl.com/...`) is refused, and so is a copied translation that does: copy links a page by its path.
-- The service is private behind Cloud Run's invoker check, with the `ki-cl-subgraphs` audience, and `cloudbuild.yaml` stops a deploy that grants `allUsers`. The gateway, the builds' account, Cloud Scheduler and production's service (as `taxon-visual`) are the callers.
+- The service is private behind Cloud Run's invoker check, with the `ki-cl-subgraphs` audience, and `cloudbuild.yaml` stops a deploy that grants `allUsers`. The api, the builds' account, Cloud Scheduler and production's service (as `taxon-visual`) are the callers.
 
 ## Client
 
@@ -39,6 +50,6 @@ make lint
 
 ## Standalone
 
-`Client/src/standalone` is the page this repo runs on its own, at the root of `Client/index.html`, so `yarn development` and the build both land on it. The same Vite config places the other units the way Ki.CL does (`Client/src/standalone/units.ts`). `/api/client` and `/design` go to the units at `KICL_API_URL` and `KICL_DESIGN_URL`, and `/i18n` goes to this repo's own service, so the remote's build loads from `/i18n/client` and its graph answers at `/i18n/api`. In development `Client/src/standalone/remotes.ts` points every remote registration, the remotes' own included, at those addresses.
+`Client/src/standalone` is the page this repo runs on its own, at the root of `Client/index.html`, so `yarn development` and the build both land on it. The same Vite config places the other units the way Ki.CL does (`Client/src/standalone/units.ts`). `/api/client` and `/design` go to the units at `KICL_API_CLIENT_URL` and `KICL_DESIGN_URL`, and `/i18n` goes to this repo's own service, so the remote's build loads from `/i18n/client` and its graph answers at `/i18n/api`. In development `Client/src/standalone/remotes.ts` points every remote registration, the remotes' own included, at those addresses.
 
-The page imports the remote's own source, so it updates as it's edited, and sets up i18next the way any consumer would. `/api` is a slim gateway inside the dev server (`Client/src/standalone/gateway.ts`). It composes this service and identity from `~/.kicl/registry`, so each runs on this machine with `make registry.local` done, and `/api/session` asks identity for an anonymous session when the access token is missing. It runs none of the site gateway's checks, since nothing outside this machine reaches it. The page uses the API's client (`api/client`) for the switcher's subscription, as Ki.CL does. The page sits at `/`, since `/i18n` is this unit's address. `/assets` goes to core, at `KICL_CORE_URL`.
+The page imports the remote's own source, so it updates as it's edited, and sets up i18next the way any consumer would. `/api` is a slim api inside the dev server (`Client/src/standalone/api.ts`). It composes this service and identity from the registry folder at `REGISTRY`, so each runs on this machine with `make registry.local` done, and `/api/session` asks identity for an anonymous session when the access token is missing. It runs none of the site api's checks, since nothing outside this machine reaches it. It only runs with an empty `KICL_API_URL`. Set, `/api` goes there instead, such as to dev's api, and since that api wants a Turnstile pass for a new session, only then does the page get `TURNSTILE_SITE_KEY` and show the check. The API's client, the design system and `/assets` come from wherever `.env` points them, dev's or this machine's, while the page's code and this unit's own service stay on this machine. The page uses the API's client (`api/client`) for the switcher's subscription, as Ki.CL does. The page sits at `/`, since `/i18n` is this unit's address. `/assets` goes to core, at `KICL_CORE_URL`.

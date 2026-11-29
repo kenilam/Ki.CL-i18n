@@ -10,12 +10,11 @@ import { Status500 } from 'design/status';
 import { useTranslation } from 'design/hooks';
 import { useSession } from './use-session';
 
-/** Starts an anonymous session before rendering its children. */
 const Session: React.FunctionComponent<React.PropsWithChildren> = ({
   children,
 }) => {
   const { t } = useTranslation('i18n');
-  const stage = useSession();
+  const { container, interactive, stage } = useSession();
 
   if (stage === 'failed') {
     return (
@@ -31,7 +30,6 @@ const Session: React.FunctionComponent<React.PropsWithChildren> = ({
   }
 
   return (
-    // One full-screen box, so the spinner centres on the page.
     <Layout
       alignContent='center'
       justifyContent='center'
@@ -39,7 +37,8 @@ const Session: React.FunctionComponent<React.PropsWithChildren> = ({
       fullScreen
     >
       <main>
-        <Spinner in />
+        {!interactive ? <Spinner in /> : null}
+        <div ref={container} />
       </main>
     </Layout>
   );

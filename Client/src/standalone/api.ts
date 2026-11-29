@@ -11,25 +11,24 @@ import { useServer, type Extra } from 'graphql-ws/use/ws';
 import type { Plugin } from 'vite';
 import { WebSocketServer } from 'ws';
 
-const REGISTRY = path.join(os.homedir(), '.kicl', 'registry', 'services');
 const SERVICES = ['i18n', 'identity'];
 const COOKIES = ['access_token', 'refresh_token', 'aud'] as const;
 
 type ServiceRecord = { name: string; url: string; sdl: string };
 
-const records = () => {
+const records = (registry: string) => {
   return Promise.all(
     SERVICES.map(async (name) => {
       return JSON.parse(
-        await readFile(path.join(REGISTRY, `${name}.json`), 'utf8')
+        await readFile(path.join(registry, 'services', `${name}.json`), 'utf8')
       ) as ServiceRecord;
     })
   );
 };
 
-const supergraph = async () => {
+const supergraph = async (registry: string) => {
   const result = composeServices(
-    (await records()).map(({ name, url, sdl }) => {
+    (await records(registry)).map(({ name, url, sdl }) => {
       return { name, url, typeDefs: parse(sdl) };
     })
   );
@@ -55,12 +54,12 @@ const expires = (token: string) => {
   return exp ? `; Expires=${new Date(exp * 1000).toUTCString()}` : '';
 };
 
-const session = async (cookie = '') => {
+const session = async (registry: string, cookie = '') => {
   if (/(?:^|;\s*)access_token=/.test(cookie)) {
     return [];
   }
 
-  const identity = (await records()).find(({ name }) => {
+  const identity = (await records(registry)).find(({ name }) => {
     return name === 'identity';
   });
   const response = await fetch(new URL('/internal/sessions', identity?.url), {
@@ -78,9 +77,11 @@ const session = async (cookie = '') => {
   });
 };
 
-const gateway = (): Plugin => {
+const api = (registry: string): Plugin => {
+  const folder = registry.replace(/^~(?=\/)/, os.homedir());
+
   return {
-    name: 'standalone-gateway',
+    name: 'standalone-api',
     apply: 'serve',
     configureServer(server) {
       const runtime = createGatewayRuntime({
@@ -88,7 +89,9 @@ const gateway = (): Plugin => {
         landingPage: false,
         graphiql: false,
         pollingInterval: 30_000,
-        supergraph,
+        supergraph: () => {
+          return supergraph(folder);
+        },
         transportEntries: {
           '*.http': {
             options: {
@@ -149,7 +152,7 @@ const gateway = (): Plugin => {
         const { pathname } = new URL(request.url ?? '/', 'http://localhost');
 
         if (pathname === '/api/session' && request.method === 'POST') {
-          session(request.headers.cookie)
+          session(folder, request.headers.cookie)
             .then((cookies) => {
               response.setHeader('Set-Cookie', cookies);
               response.setHeader('Content-Type', 'application/json');
@@ -176,4 +179,4 @@ const gateway = (): Plugin => {
   };
 };
 
-export { gateway };
+export { api };

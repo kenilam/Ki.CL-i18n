@@ -29,11 +29,11 @@ The page owns its i18next setup and its English fallback. `LanguageSelect` shows
 ## Running it
 
 ```bash
-make start   # first run: copies .env.template, installs, and runs the standalone page on port 3500
-make run.server   # the service on I18N_SERVER_PORT (3501)
+make start   # first run: copies .env.template to .env and stops; fill in every value, then run it again
+make run.server   # the service on I18N_SERVER_PORT
 ```
 
-The standalone page needs a Ki.CL gateway that knows this service: `make registry.local` writes this service's record to the local registry, `~/.kicl/registry`, which a local gateway reads.
+`make start` runs the standalone page on `PORT` once `.env` is filled in. `.env.template` lists every name, and `CLAUDE.md` says what each one is. The standalone page needs a Ki.CL api that knows this service: `make registry.local` writes this service's record to the local registry folder at `REGISTRY`, which a local api reads.
 
 ## Release
 
