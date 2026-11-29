@@ -1,6 +1,6 @@
-import { SOURCE } from 'server/language.js';
-import { Translations } from 'server/models.js';
-import * as words from 'server/words.js';
+import { SOURCE } from '@/language.js';
+import { Translations } from '@/models.js';
+import * as words from '@/words.js';
 
 const FORM = /^(.+)_(zero|one|two|few|many|other)$/;
 

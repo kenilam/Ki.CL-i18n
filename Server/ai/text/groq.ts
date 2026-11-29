@@ -1,5 +1,5 @@
-import { throwIfProviderLimitError } from 'server/ai/provider-limit-error.js';
-import type { OpenAIChatResponse, TextChatOptions } from 'server/ai/types.js';
+import { throwIfProviderLimitError } from '@/ai/provider-limit-error.js';
+import type { OpenAIChatResponse, TextChatOptions } from '@/ai/types.js';
 
 const GROQ_CHAT_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const PROVIDER = 'groq';

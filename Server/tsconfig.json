@@ -9,7 +9,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "paths": {
-      "server/*": ["./*"]
+      "@/*": ["./*"]
     },
     "skipLibCheck": true,
     "strict": true,

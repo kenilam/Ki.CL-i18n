@@ -13,13 +13,13 @@
  * `copy` takes translations from TRANSLATIONS_FROM instead of the model, as
  * production does.
  */
-import 'server/environment.js';
+import '@/environment.js';
 
 import mongoose from 'mongoose';
 
-import { connect } from 'server/database.js';
-import { Translations } from 'server/models.js';
-import { copy, translate, translatedLocales } from 'server/words.js';
+import { connect } from '@/database.js';
+import { Translations } from '@/models.js';
+import { copy, translate, translatedLocales } from '@/words.js';
 
 import { nest, reuse } from './moved.js';
 
