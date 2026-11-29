@@ -8,7 +8,7 @@ Ki.CL-i18n owns everything about the site's languages: a GraphQL subgraph behind
 make start            # first run: copies .env.template, installs, runs the standalone page
 make run              # the standalone page on PORT (3500)
 make run.server       # the service on I18N_SERVER_PORT (3501)
-make registry.local DIR=../Ki.CL-api/.registry-local   # this service's record for a local gateway
+make registry.local   # this service's record in the local registry, ~/.kicl/registry, for a local gateway
 make words           # this repo's English to I18N_URL, as the deploy sends it; words.prune a release later
 make translations.translate LANGUAGES="fr ja"          # translate what's missing; copy does the same from TRANSLATIONS_FROM, drop NAMESPACE= removes one
 make translations.reuse FROM=ns:field TO=ns:field     # a string moved to a new key: copy its translations made from the same English; nest rewrites the strings that nest it

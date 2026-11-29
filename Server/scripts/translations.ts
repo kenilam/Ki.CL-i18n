@@ -7,8 +7,8 @@
  *   npx tsx Server/scripts/translations.ts drop resume
  *   npx tsx Server/scripts/translations.ts translate [accept-language...]
  *   npx tsx Server/scripts/translations.ts copy [accept-language...]
- *   npx tsx Server/scripts/translations.ts reuse common:experiment_daylight daylight:experiment
- *   npx tsx Server/scripts/translations.ts nest common:experiment_tree_of_life tree-of-life:experiment
+ *   npx tsx Server/scripts/translations.ts reuse <namespace>:<field> <namespace>:<field>
+ *   npx tsx Server/scripts/translations.ts nest <namespace>:<field> <namespace>:<field>
  *
  * `copy` takes translations from TRANSLATIONS_FROM instead of the model, as
  * production does.
