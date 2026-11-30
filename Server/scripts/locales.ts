@@ -81,13 +81,19 @@ async function run(): Promise<void> {
   const database = mongoose.connection.name;
 
   if (command === 'list') {
-    const locales = await Locales.find({}, 'tag prompt')
+    const locales = await Locales.find({}, 'tag prompt liveAt')
       .sort({ tag: 1 })
       .lean();
 
     for (const locale of locales) {
       console.log(
-        locale.prompt ? `${locale.tag}  (prompt) ${locale.prompt}` : locale.tag
+        [
+          locale.tag,
+          locale.liveAt ? '(live)' : '',
+          locale.prompt ? `(prompt) ${locale.prompt}` : '',
+        ]
+          .filter(Boolean)
+          .join('  ')
       );
     }
   }

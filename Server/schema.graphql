@@ -18,8 +18,8 @@ type I18nAcceptLanguageStatus {
   """The language's BCP 47 tag."""
   id: ID!
   acceptLanguage: String!
-  """Every `en-US` string is in this language. Only a complete language can be picked or answered in."""
-  complete: Boolean!
+  """Went live the first time every `en-US` string was in it. A live language can be picked and answered in, with English for any string it's still missing."""
+  live: Boolean!
   """A translate run is working on this language now."""
   translating: Boolean!
 }
@@ -28,7 +28,7 @@ type Query {
   """
   Every string of the namespaces asked for. Each comes from the first language
   that has it: the request's Accept-Language header in its q order, matched
-  among the complete languages, then `en-US`. The response names the languages
+  among the live languages, then `en-US`. The response names the languages
   in Content-Language.
 
   Runs without a session: the site needs its words before it can start one,

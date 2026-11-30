@@ -1,7 +1,12 @@
 import mongoose from 'mongoose';
 
 import { SOURCE } from './language.js';
-import { Locales, TranslationRuns, Translations } from './models.js';
+import {
+  Locales,
+  TranslationRuns,
+  Translations,
+  type ILocale,
+} from './models.js';
 
 export type Translation = {
   namespace: string;
@@ -11,7 +16,7 @@ export type Translation = {
 };
 export type AcceptLanguageStatus = {
   acceptLanguage: string;
-  complete: boolean;
+  live: boolean;
   translating: boolean;
 };
 
@@ -36,11 +41,11 @@ function keyOf(acceptLanguage: string, namespace: string): string {
 }
 
 function statusesOf(
-  tags: string[],
+  locales: Pick<ILocale, 'tag' | 'liveAt'>[],
   grouped: Store,
   namespaces: Set<string>,
   running: Set<string>
-): AcceptLanguageStatus[] {
+) {
   const fieldsOf = (acceptLanguage: string, namespace: string) => {
     return new Set(
       (grouped.get(keyOf(acceptLanguage, namespace))?.rows ?? []).map(
@@ -51,7 +56,7 @@ function statusesOf(
     );
   };
 
-  return tags.map((acceptLanguage) => {
+  return locales.map(({ tag: acceptLanguage, liveAt }) => {
     // Compared without plural endings: Chinese has only `_other` where English has `_one` and `_other`.
     const complete = [...namespaces].every((namespace) => {
       const translated = fieldsOf(acceptLanguage, namespace);
@@ -63,9 +68,24 @@ function statusesOf(
 
     return {
       acceptLanguage,
-      complete,
+      live: complete || liveAt !== undefined,
+      newlyLive: complete && liveAt === undefined,
       translating: running.has(acceptLanguage),
     };
+  });
+}
+
+// A language goes live the first time it's complete, and stays live: a string a deploy adds is then answered in English until it's translated.
+function markLive(tags: string[]): void {
+  if (!tags.length) {
+    return;
+  }
+
+  Locales.updateMany(
+    { tag: { $in: tags }, liveAt: { $exists: false } },
+    { $set: { liveAt: new Date() } }
+  ).catch((error: unknown) => {
+    console.error('Languages were not marked live:', error);
   });
 }
 
@@ -78,7 +98,7 @@ function load(): Promise<Store> {
       { updatedAt: { $gt: new Date(Date.now() - RUN_STALE_MS) } },
       'accept-language'
     ).lean(),
-    Locales.find({}, 'tag').sort({ tag: 1 }).lean(),
+    Locales.find({}, 'tag liveAt').sort({ tag: 1 }).lean(),
   ])
     .then(([rows, runs, locales]) => {
       const grouped: Store = new Map();
@@ -101,10 +121,8 @@ function load(): Promise<Store> {
         }
       }
 
-      statuses = statusesOf(
-        locales.map(({ tag }) => {
-          return tag;
-        }),
+      const computed = statusesOf(
+        locales,
         grouped,
         namespaces,
         new Set(
@@ -112,6 +130,19 @@ function load(): Promise<Store> {
             return run['accept-language'];
           })
         )
+      );
+
+      statuses = computed.map(({ acceptLanguage, live, translating }) => {
+        return { acceptLanguage, live, translating };
+      });
+      markLive(
+        computed
+          .filter(({ newlyLive }) => {
+            return newlyLive;
+          })
+          .map(({ acceptLanguage }) => {
+            return acceptLanguage;
+          })
       );
       store = grouped;
       loadedAt = Date.now();
@@ -189,7 +220,7 @@ export async function findAcceptLanguageStatuses(): Promise<
   return statuses;
 }
 
-/** Every language the site is translated into, complete or not. */
+/** Every language the site is translated into, live or not. */
 export async function localeTags(): Promise<string[]> {
   await current();
   return statuses.map(({ acceptLanguage }) => {
@@ -197,15 +228,15 @@ export async function localeTags(): Promise<string[]> {
   });
 }
 
-/** The languages a request may be answered in: each complete one, and always `en-US`. */
+/** The languages a request may be answered in: each live one, and always `en-US`. */
 export async function availableAcceptLanguages(): Promise<string[]> {
   await current();
 
   return [
     SOURCE,
     ...statuses
-      .filter(({ complete }) => {
-        return complete;
+      .filter(({ live }) => {
+        return live;
       })
       .map(({ acceptLanguage }) => {
         return acceptLanguage;

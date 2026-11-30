@@ -4,7 +4,7 @@ interface AcceptLanguageStatus {
   __typename: 'I18nAcceptLanguageStatus';
   id: string;
   acceptLanguage: string;
-  complete: boolean;
+  live: boolean;
   translating: boolean;
 }
 
@@ -21,7 +21,7 @@ const AcceptLanguagesUpdated: TypedDocumentNode<{ i18nAcceptLanguagesUpdated: Ac
     i18nAcceptLanguagesUpdated {
       id
       acceptLanguage
-      complete
+      live
       translating
     }
   }
