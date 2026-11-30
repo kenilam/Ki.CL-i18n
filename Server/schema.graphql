@@ -1,6 +1,6 @@
 directive @public on FIELD_DEFINITION
 
-"""Runs before the visitor has a session, so the gateway admits it without one."""
+"""Runs before the visitor has a session, so the api admits it without one."""
 directive @sessionless on FIELD_DEFINITION
 
 """One string of the site's writing, in one language."""
