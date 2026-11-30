@@ -7,8 +7,9 @@ import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHt
 import { expressMiddleware } from '@as-integrations/express5';
 import express from 'express';
 import { useServer } from 'graphql-ws/use/ws';
-import { WebSocketServer } from 'ws';
+import { WebSocketServer, type VerifyClientCallbackSync } from 'ws';
 
+import * as clientKey from './client-key.js';
 import * as environment from './environment.js';
 import { connect } from './database.js';
 import { precompressed } from './precompressed.js';
@@ -33,7 +34,13 @@ const TRANSLATIONS_FROM = process.env.TRANSLATIONS_FROM?.replace(/\/$/, '');
 
 const app = express();
 const httpServer = createServer(app);
-const sockets = new WebSocketServer({ server: httpServer, path: '/api' });
+const sockets = new WebSocketServer({
+  server: httpServer,
+  path: '/api',
+  verifyClient: ({ req }: Parameters<VerifyClientCallbackSync>[0]) => {
+    return clientKey.matches(req);
+  },
+});
 const cleanup = useServer({ schema }, sockets);
 
 const server = new ApolloServer<Context>({
@@ -78,6 +85,8 @@ async function start() {
   await connect();
   await refresh();
   await server.start();
+
+  app.use(clientKey.check);
 
   app.use(
     '/api',

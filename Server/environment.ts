@@ -29,3 +29,9 @@ export const PORT = Number(read('I18N_SERVER_PORT', 'PORT'));
 export const MONGODB_ATLAS_URI = read('MONGODB_ATLAS_URI');
 
 export const MONGODB_DATABASE = read('MONGODB_DATABASE');
+
+export const KICL_CLIENT_KEY = read('KICL_CLIENT_KEY');
+
+// Optional: the key of the i18n at TRANSLATIONS_FROM, which production copies dev's translations from.
+export const TRANSLATIONS_FROM_CLIENT_KEY =
+  process.env.TRANSLATIONS_FROM_CLIENT_KEY || undefined;
