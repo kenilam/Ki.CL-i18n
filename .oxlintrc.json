@@ -68,11 +68,7 @@
   },
   "overrides": [
     {
-      "files": [
-        "**/*.config.{ts,js,mjs,cjs}",
-        "**/codegen.ts",
-        "Client/src/standalone/remotes.ts"
-      ],
+      "files": ["**/*.config.{ts,js,mjs,cjs}", "**/codegen.ts"],
       "rules": {
         "import/no-default-export": "off"
       }

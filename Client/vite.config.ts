@@ -1,45 +1,15 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import {
-  defineConfig,
-  loadEnv,
-  type ProxyOptions,
-  type ServerOptions,
-} from 'vite';
+import { defineConfig, loadEnv, type ServerOptions } from 'vite';
 import react from '@vitejs/plugin-react';
 import { federation } from '@module-federation/vite';
 import { compression } from 'vite-plugin-compression2';
 
-import { api } from './src/standalone/api';
-import { UNITS } from './src/standalone/units';
+import { api } from './api';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const envDir = path.resolve(root, '..');
-
-const route = ({
-  address,
-  target,
-  key,
-  to = '',
-}: {
-  address: string;
-  target: string;
-  key: string;
-  to?: string;
-}): Record<string, ProxyOptions> => {
-  return {
-    [address]: {
-      changeOrigin: true,
-      headers: { 'x-client-key': key },
-      target,
-      ws: true,
-      rewrite: (requested) => {
-        return `${to}${requested.slice(address.length)}`;
-      },
-    },
-  };
-};
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, envDir, '');
@@ -74,31 +44,39 @@ export default defineConfig(({ command, mode }) => {
     };
   };
   const server = (): ServerOptions => {
-    const key = read('KICL_CLIENT_KEY');
-    const service = read(UNITS.i18n.env);
+    const proxy = {
+      changeOrigin: true,
+      headers: { 'x-client-key': read('KICL_CLIENT_KEY') },
+      ws: true,
+    };
+    const service = read('KICL_I18N_URL');
 
     return {
       port: Number(read('PORT')),
       strictPort: true,
       proxy: {
-        ...route({
-          address: '/api/client',
-          target: read(UNITS.api.env),
-          key,
-          to: '/client',
-        }),
-        ...route({ address: UNITS.i18n.address, target: service, key }),
-        ...route({
-          address: UNITS.design.address,
-          target: read(UNITS.design.env),
-          key,
-        }),
-        ...route({
-          address: '/assets',
-          target: read('KICL_CORE_URL'),
-          key,
-          to: '/assets',
-        }),
+        '/api/client': {
+          ...proxy,
+          target: read('KICL_API_URL'),
+          rewrite: (requested) => {
+            return requested.replace(/^\/api/, '');
+          },
+        },
+        '/i18n': {
+          ...proxy,
+          target: service,
+          rewrite: (requested) => {
+            return requested.replace(/^\/i18n/, '');
+          },
+        },
+        '/design': {
+          ...proxy,
+          target: read('KICL_DESIGN_URL'),
+          rewrite: (requested) => {
+            return requested.replace(/^\/design/, '');
+          },
+        },
+        '/assets': { ...proxy, target: read('KICL_CORE_URL') },
       },
     };
   };
@@ -110,7 +88,13 @@ export default defineConfig(({ command, mode }) => {
       // A .gz and a .br beside each built file, which the server sends as they are.
       compression({ algorithms: ['gzip', 'brotliCompress'] }),
       serve
-        ? api({ registry: read('REGISTRY'), key: read('KICL_CLIENT_KEY') })
+        ? api({
+            services: {
+              i18n: read('KICL_I18N_URL'),
+              identity: read('KICL_IDENTITY_URL'),
+            },
+            key: read('KICL_CLIENT_KEY'),
+          })
         : null,
       react(),
       federation({
@@ -119,14 +103,11 @@ export default defineConfig(({ command, mode }) => {
         filename: 'remoteEntry.js',
         // The views' CSS ships with the remote, so Ki.CL gets it too.
         bundleAllCSS: true,
-        runtimePlugins: serve
-          ? [path.resolve(root, 'src/standalone/remotes.ts')]
-          : [],
         // A consumer plugs in `backend` and places `LanguageSelect`: `import { LanguageSelect } from 'i18n'`.
         exposes: {
           '.': './src/index.ts',
         },
-        // Where the standalone page mounts them; inside Ki.CL, Ki.CL points them at its own addresses.
+        // Where a consumer places them; Ki.CL points them at its own addresses.
         remotes: {
           api: {
             type: 'module',

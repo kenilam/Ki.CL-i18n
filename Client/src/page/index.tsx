@@ -23,10 +23,10 @@ const Page: React.FunctionComponent = () => {
           'kicl-padding-inline-wide'
         )}
       >
-        <Heading is='h1'>{t('standalone_title')}</Heading>
-        <Text>{t('standalone_description')}</Text>
+        <Heading is='h1'>{t('page_title')}</Heading>
+        <Text>{t('page_description')}</Text>
         <LanguageSelect inline={false} />
-        <Text>{t('standalone_sample')}</Text>
+        <Text>{t('page_sample')}</Text>
       </main>
     </Layout>
   );

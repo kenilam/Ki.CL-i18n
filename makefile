@@ -16,12 +16,12 @@ lint:
 	yarn run lint
 	@echo done
 
-# Whatever already holds a port is stopped first.
+# Whatever already holds a port is stopped first. The page's api composes this service, so the page starts once the service answers.
 run:
 	@scripts/free-port.sh $(call env,PORT)
 	@scripts/free-port.sh $(call env,I18N_SERVER_PORT)
 	@echo ⌛ running development...
-	yarn run serve & yarn run build:watch & yarn run development
+	yarn run serve & yarn run build:watch & curl -s --retry 60 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:$(call env,I18N_SERVER_PORT)/health; yarn run development
 
 run.production:
 	@scripts/free-port.sh $(call env,PORT)

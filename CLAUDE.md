@@ -5,8 +5,8 @@ Ki.CL-i18n owns everything about the site's languages: a GraphQL subgraph behind
 ## Commands
 
 ```bash
-make start            # first run: copies .env.template to .env and stops for you to fill it in; then installs and runs the standalone page
-make run              # the standalone page on PORT, with this service (`yarn serve`) and the remote's watch build (`yarn build:watch`)
+make start            # first run: copies .env.template to .env and stops for you to fill it in; then installs and runs the page
+make run              # the page on PORT, with this service (`yarn serve`) and the remote's watch build (`yarn build:watch`)
 make run.server       # the service on I18N_SERVER_PORT
 make words           # this repo's English to KICL_I18N_URL, as the deploy sends it; words.prune a release later
 make translations.translate LANGUAGES="fr ja"          # translate what's missing; copy does the same from TRANSLATIONS_FROM, drop NAMESPACE= removes one
@@ -20,8 +20,8 @@ make lint
 
 Every value that changes between machines or deployments comes from `.env`, and `.env.template` lists the names, each to be filled in or, where it's optional below, left empty. The dev server and the build (`Client/vite.config.ts`), the service and its scripts (`Server/environment.ts`) and `scripts/words.mjs` each read what they need, and stop at startup with `<NAME> is not set in .env` when one is missing. A build needs only `KICL_HOST_URL`. On Cloud Run the service's values are set on the service.
 
-- `PORT` is the standalone page's port. `I18N_SERVER_PORT` is this service's, since the page holds `PORT` locally. Cloud Run sets only `PORT`, and the service takes it there.
-- `REGISTRY` is the folder of service records the page's own api composes (a leading `~` is your home folder).
+- `PORT` is the page's port. `I18N_SERVER_PORT` is this service's, since the page holds `PORT` locally. Cloud Run sets only `PORT`, and the service takes it there.
+- `KICL_IDENTITY_URL` is Ki.CL-identity's root, dev's by default, which the page's api composes and asks for sessions.
 - `KICL_CLIENT_KEY` is the key every service checks first, this one included. The deploy's `Words` step reads it from the secret named in the `_CLIENT_KEY_SECRET` substitution. The page's proxy and its own api send it as `x-client-key` on everything they forward or call, so a browser never sees it. It is the key of the environment the URLs point at.
 - `KICL_HOST_URL` is the host the build reads the api's and the design system's types through, at `/api/client/@mf-types.zip` and `/design/client/@mf-types.zip`, since the host adds the client key and the build never holds it. Locally it's dev's, `https://dev.ki-cl.com`; the deploy passes the `_HOST_URL` substitution as a build argument, dev's or production's. The image stops when the build made no `@mf-types.zip` of its own, because the federation plugin only logs a failed type build.
 - `KICL_API_URL` and `KICL_DESIGN_URL` are the roots of the units the page places at `/api/client` and `/design`. `KICL_CORE_URL` is core, for `/assets`. `KICL_I18N_URL` is this repo's own service, for `/i18n`. `make words` sends this repo's English to `KICL_I18N_URL` too.
@@ -45,11 +45,11 @@ Every value that changes between machines or deployments comes from `.env`, and 
 - `Client/src/index.ts` is the remote's one entry: `LanguageSelect`, `backend`, `loadTranslations`, `chooseLanguage` and `rememberedLanguage`.
 - `backend` reads each namespace through `i18nTranslations` with `fetch`, so it works before the consumer has a session. The consumer plugs it into its own i18next and passes its English fallback in the backend options; the remote never calls `init`.
 - `LanguageSelect` subscribes to `i18nAcceptLanguagesUpdated` through the consumer's Apollo client. An incomplete language shows as such and can't be picked, unless it is the page's language.
-- Words: `Client/src/locales/en-US/i18n.json` holds the switcher's and the standalone page's.
+- Words: `Client/src/locales/en-US/i18n.json` holds the switcher's and the page's.
 - The service answers at its own root (`/api`, `/client`, `/internal/*`), and Ki.CL strips its own prefix before forwarding.
 
-## Standalone
+## The page
 
-`Client/src/standalone` is the page this repo runs on its own, at the root of `Client/index.html`, so `yarn development` and the build both land on it. The same Vite config places the other units the way Ki.CL does (`Client/src/standalone/units.ts`). `/api/client` and `/design` go to the units at `KICL_API_URL` and `KICL_DESIGN_URL`, and `/i18n` goes to this repo's own service, so the remote's build loads from `/i18n/client` and its graph answers at `/i18n/api`. In development `Client/src/standalone/remotes.ts` points every remote registration, the remotes' own included, at those addresses.
+`Client` is a Vite app: `index.html` loads `src/index.tsx`, and `src` holds the page beside the remote's own parts, which are all the federation config exposes, so `yarn development` and the build both land on it. `vite.config.ts` places the other units the way Ki.CL does, with Vite's own proxy. `/api/client` and `/design` go to the units at `KICL_API_URL` and `KICL_DESIGN_URL`, and `/i18n` goes to this repo's own service, so the remote's build loads from `/i18n/client` and its graph answers at `/i18n/api`.
 
-The page imports the remote's own source, so it updates as it's edited, and sets up i18next the way any consumer would. `/api` is a slim api inside the dev server (`Client/src/standalone/api.ts`). It composes this service and identity from the registry folder at `REGISTRY`, so each runs on this machine with `make registry.local` done, and `/api/session` asks identity for an anonymous session when the access token is missing. It runs none of the site api's checks, since nothing outside this machine reaches it. The page always runs it, and it sends `KICL_CLIENT_KEY` to every service it calls: `KICL_API_URL` is only where the API's client comes from. The API's client, the design system and `/assets` come from wherever `.env` points them, dev's or this machine's, while the page's code and this unit's own service stay on this machine. The page uses the API's client (`api/client`) for the switcher's subscription, as Ki.CL does. The page sits at `/`, since `/i18n` is this unit's address. `/assets` goes to core, at `KICL_CORE_URL`.
+The page imports the remote's own source, so it updates as it's edited, and sets up i18next the way any consumer would. `/api` is the page's own api, `api.ts`, a Vite plugin beside the config. It composes this service and identity from their `KICL_<NAME>_URL`, dev's or this machine's, through Apollo Federation's `{ _service { sdl } }`, and `/api/session` asks identity for an anonymous session when the access token is missing. It runs none of the site api's checks, since nothing outside this machine reaches it. The page always runs it, and it sends `KICL_CLIENT_KEY` to every service it calls: `KICL_API_URL` is only where the API's client comes from. The API's client, the design system and `/assets` come from wherever `.env` points them, dev's or this machine's, while the page's code and this unit's own service stay on this machine. The page uses the API's client (`api/client`) for the switcher's subscription, as Ki.CL does. The page sits at `/`, since `/i18n` is this unit's address. `/assets` goes to core, at `KICL_CORE_URL`.
