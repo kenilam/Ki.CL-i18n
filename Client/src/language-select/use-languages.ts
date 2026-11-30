@@ -13,7 +13,9 @@ const useLanguages = () => {
   });
 
   return {
-    languages: data?.i18nAcceptLanguagesUpdated ?? [{ acceptLanguage: i18n.language, complete: true, translating: false }],
+    languages: data?.i18nAcceptLanguagesUpdated ?? [
+      { acceptLanguage: i18n.language, live: true, translating: false },
+    ],
     loading,
   };
 };

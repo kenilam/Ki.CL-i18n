@@ -21,7 +21,7 @@ function place(resources: Resources, field: string, value: string): void {
 /**
  * Each namespace that exists, as i18next resources, and the `Content-Language`
  * the API answered with: the languages the strings came from, which differ
- * from `acceptLanguage` when it isn't complete. Runs without a session, so it
+ * from `acceptLanguage` when it isn't live. Runs without a session, so it
  * works before the consumer has one.
  */
 async function loadTranslations(

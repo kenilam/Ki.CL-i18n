@@ -5,6 +5,7 @@ import mongoose, { Schema, type Document } from 'mongoose';
 export interface ILocale extends Document<string> {
   tag: string;
   prompt?: string;
+  liveAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -35,6 +36,8 @@ const LocaleSchema = new Schema<ILocale>(
       },
     },
     prompt: { type: String },
+    // Set the first time every `en-US` string is in this language, and never cleared.
+    liveAt: { type: Date },
   },
   { collection: 'locales', timestamps: true }
 );

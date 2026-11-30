@@ -29,10 +29,10 @@ const Option: React.FunctionComponent<Props> = ({ acceptLanguage }) => {
     return null;
   }
 
-  const { available, complete, name, translating } = option;
+  const { available, live, name, translating } = option;
 
   const note =
-    complete === false
+    live === false
       ? t('incomplete', {
           context: translating ? 'translating' : undefined,
         })

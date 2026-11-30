@@ -6,7 +6,7 @@ const useOptions = (value?: string) => {
 
   const options = languages
     .map((language) => {
-      const { acceptLanguage, complete } = language;
+      const { acceptLanguage, live } = language;
 
       // CLDR gives the mid-sentence form, `français`; a menu starts with a capital.
       const name =
@@ -17,7 +17,7 @@ const useOptions = (value?: string) => {
 
       return {
         ...language,
-        available: complete === true || acceptLanguage === value,
+        available: live || acceptLanguage === value,
         name: `${name.charAt(0).toLocaleUpperCase(acceptLanguage)}${name.slice(1)}`,
       };
     })

@@ -27,7 +27,7 @@ const load = async (
     const [translation] = translations;
     const shown = contentLanguage.split(',')[0]?.trim();
 
-    // A language that stopped being complete is answered in the visitor's next one. Switch to it once this load is stored, so the switcher shows what the page shows.
+    // A language that isn't live is answered in the visitor's next one. Switch to it once this load is stored, so the switcher shows what the page shows.
     if (shown && shown !== language) {
       setTimeout(() => {
         void i18next.changeLanguage(shown);
