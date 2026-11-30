@@ -12,6 +12,7 @@ import {
   type AcceptLanguageStatus,
   type Translation,
 } from './store.js';
+import * as federation from './federation.js';
 
 export interface Context {
   acceptLanguage?: string;
@@ -130,4 +131,9 @@ const resolvers = {
   },
 };
 
-export const schema = makeExecutableSchema({ typeDefs, resolvers });
+const subgraph = federation.subgraph(typeDefs);
+
+export const schema = makeExecutableSchema({
+  typeDefs: [typeDefs, subgraph.typeDefs],
+  resolvers: [resolvers, subgraph.resolvers],
+});

@@ -33,11 +33,11 @@ make start   # first run: copies .env.template to .env and stops; fill in every 
 make run.server   # the service on I18N_SERVER_PORT
 ```
 
-`make start` runs the standalone page on `PORT` once `.env` is filled in. `.env.template` lists every name, and `CLAUDE.md` says what each one is. The standalone page needs a Ki.CL api that knows this service: `make registry.local` writes this service's record to the local registry folder at `REGISTRY`, which a local api reads.
+`make start` runs the standalone page on `PORT` once `.env` is filled in. `.env.template` lists every name, and `CLAUDE.md` says what each one is.
 
 ## Release
 
-A merge into `develop` runs `cloudbuild.yaml` on the `ki-cl-i18n-develop` trigger, which deploys `ki-cl-i18n-dev`. The Release workflow fast-forwards `main` to `develop`, and `ki-cl-i18n-main` deploys `ki-cl-i18n`. Each build checks the schema against the other services in the registry (`Check`), sends its English (`Words`), deploys, then publishes its record and schema to the registry (`Publish`). Its own words go to itself, through the registry like any other repo's.
+A merge into `develop` runs `cloudbuild.yaml` on the `ki-cl-i18n-develop` trigger, which deploys `ki-cl-i18n-dev`. The Release workflow fast-forwards `main` to `develop`, and `ki-cl-i18n-main` deploys `ki-cl-i18n`. Each build sends its English (`Words`), then deploys. Its own words go to itself, at `_I18N_URL` like any other repo's.
 
 The `Words` step runs `scripts/words.mjs`, which sends `Client/src/locales` to Ki.CL-i18n before the deploy. Dev's Ki.CL-i18n translates what's new at once, and production's copies dev's translations, so a change reaches dev first. A failed send doesn't stop the deploy, and the nightly run fills in what's missing. Locally, `make words` sends the same files to `KICL_I18N_URL` in `.env`, and `make words.prune` removes keys a release after the code stops reading them.
 
