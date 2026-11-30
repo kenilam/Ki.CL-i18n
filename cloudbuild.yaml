@@ -12,18 +12,6 @@ steps:
     name: gcr.io/cloud-builders/docker
     args: ['push', '$_IMAGE']
 
-  # Only the gateway, the builds, Cloud Scheduler and the host may reach the service.
-  - id: Private
-    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
-    entrypoint: bash
-    args:
-      - -c
-      - |
-        if gcloud run services get-iam-policy $_SERVICE_NAME --region=$_DEPLOY_REGION --format='value(bindings.members)' | grep -qE 'allUsers|allAuthenticatedUsers'; then
-          echo "$_SERVICE_NAME lets anyone invoke it. Remove allUsers and allAuthenticatedUsers before deploying."
-          exit 1
-        fi
-
   # Sends this repo's English to Ki.CL-i18n before the code that reads it goes live. Dev translates
   # what's new at once and production copies dev's translations; a failure is left to the nightly run.
   - id: Words

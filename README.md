@@ -37,7 +37,7 @@ make run.server   # the service on I18N_SERVER_PORT
 
 ## Release
 
-A merge into `develop` runs `cloudbuild.yaml` on the `ki-cl-i18n-develop` trigger, which deploys `ki-cl-i18n-dev`. The Release workflow fast-forwards `main` to `develop`, and `ki-cl-i18n-main` deploys `ki-cl-i18n`. Each build checks the schema against the other services in the registry (`Check`), stops if the service lets anyone invoke it (`Private`), sends its English (`Words`), deploys, then publishes its record and schema to the registry (`Publish`). Its own words go to itself, through the registry like any other repo's.
+A merge into `develop` runs `cloudbuild.yaml` on the `ki-cl-i18n-develop` trigger, which deploys `ki-cl-i18n-dev`. The Release workflow fast-forwards `main` to `develop`, and `ki-cl-i18n-main` deploys `ki-cl-i18n`. Each build checks the schema against the other services in the registry (`Check`), sends its English (`Words`), deploys, then publishes its record and schema to the registry (`Publish`). Its own words go to itself, through the registry like any other repo's.
 
 The `Words` step runs `scripts/words.mjs`, which sends `Client/src/locales` to Ki.CL-i18n before the deploy. Dev's Ki.CL-i18n translates what's new at once, and production's copies dev's translations, so a change reaches dev first. A failed send doesn't stop the deploy, and the nightly run fills in what's missing. Locally, `make words` sends the same files to `I18N_URL` in `.env`, and `make words.prune` removes keys a release after the code stops reading them.
 
