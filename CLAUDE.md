@@ -23,11 +23,11 @@ Every value that changes between machines or deployments comes from `.env`, and 
 
 - `PORT` is the standalone page's port. `I18N_SERVER_PORT` is this service's, since the page holds `PORT` locally. Cloud Run sets only `PORT`, and the service takes it there.
 - `REGISTRY` is the folder of service records the page's own api composes (a leading `~` is your home folder).
-- `KICL_CLIENT_KEY` is the key every service checks first. The page's proxy and its own api send it as `x-client-key` on everything they forward or call, and `make types` sends it with each download, so a browser never sees it. It is the key of the environment the URLs point at.
+- `KICL_CLIENT_KEY` is the key every service checks first, this one included. The deploy's `Words` step reads it from the secret named in the `_CLIENT_KEY_SECRET` substitution. The page's proxy and its own api send it as `x-client-key` on everything they forward or call, and `make types` sends it with each download, so a browser never sees it. It is the key of the environment the URLs point at.
 - `KICL_API_URL` and `KICL_DESIGN_URL` are the roots of the units the page places at `/api/client` and `/design`, and where `make types` downloads their types. `KICL_CORE_URL` is core, for `/assets`. `KICL_I18N_URL` is this repo's own service, for `/i18n`, and the address `make registry.local` records.
 - `MONGODB_ATLAS_URI` and `MONGODB_DATABASE` hold the `locales`, `translations` and `translation_runs` collections, as this service's own database user, `ki-cl-i18n` (the secret `mongodb-atlas-uri-i18n`); locally it's the same database as core.
 - `I18N_URL` is this service on this machine, where `make words` sends this repo's English.
-- Optional: `TRANSLATIONS_FROM` is the dev service that production copies translations from, since production never translates, and where `make translations.copy` copies from. Left empty, the service translates. `GRAPHQL_INTROSPECTION=true` opens the schema. The model keys, `GEMINI_API_KEY`, `OPENAI_API_KEY` and `GROQ_API_KEY` with `GROQ_TEXT_MODEL`, make the chain that translates, Gemini first, and a provider without its key is skipped. `GEMINI_TEXT_MODEL` and `GEMINI_TEXT_MODELS` keep the defaults in code when they're empty.
+- Optional: `TRANSLATIONS_FROM` is the dev service that production copies translations from, since production never translates, and where `make translations.copy` copies from; `TRANSLATIONS_FROM_CLIENT_KEY` is that service's key. Left empty, the service translates. `GRAPHQL_INTROSPECTION=true` opens the schema. The model keys, `GEMINI_API_KEY`, `OPENAI_API_KEY` and `GROQ_API_KEY` with `GROQ_TEXT_MODEL`, make the chain that translates, Gemini first, and a provider without its key is skipped. `GEMINI_TEXT_MODEL` and `GEMINI_TEXT_MODELS` keep the defaults in code when they're empty.
 
 ## Server
 
@@ -39,7 +39,7 @@ Every value that changes between machines or deployments comes from `.env`, and 
 - Other services don't read the collections. They ask `GET /internal/locales` (every language, complete or not) and `GET /internal/accept-language` (the visitor's `Accept-Language` header, passed on as it came, answered with the languages to use, best first, `en-US` last), and cache each answer for 60 seconds.
 - Cloud Scheduler calls `POST /internal/runs/nightly` every day: dev's at 08:30 UTC, just after Gemini's free quota resets, and production's at 11:30 UTC, after dev's can finish. Dev translates what's missing and production copies it. Dev never calls production.
 - English that links the site by its address (`https://dev.ki-cl.com/...`) is refused, and so is a copied translation that does: copy links a page by its path.
-- The service is private behind Cloud Run's invoker check, with the `ki-cl-subgraphs` audience, and `cloudbuild.yaml` stops a deploy that grants `allUsers`. The api, the builds' account, Cloud Scheduler and production's service (as `taxon-visual`) are the callers.
+- The service checks one thing first: every request and WebSocket upgrade must carry `x-client-key` matching `KICL_CLIENT_KEY` (`Server/client-key.ts`). It is also private behind Cloud Run's invoker check for now, with the `ki-cl-subgraphs` audience, and `cloudbuild.yaml` stops a deploy that grants `allUsers`. The api, the services that ask for their words and languages, every repo's `Words` step, Cloud Scheduler (with the key as a header on the nightly job) and production's service are the callers, and each sends the key.
 
 ## Client
 

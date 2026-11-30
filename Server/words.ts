@@ -1,5 +1,6 @@
 import { GoogleAuth } from 'google-auth-library';
 
+import * as environment from './environment.js';
 import { SOURCE } from './language.js';
 import { Locales, TranslationRuns, Translations } from './models.js';
 import { translateWithModel } from './translate-with-model.js';
@@ -409,6 +410,9 @@ export async function translationsFor(
 async function invoke(url: string, body: unknown): Promise<unknown> {
   const headers: Record<string, string> = {
     'content-type': 'application/json',
+    ...(environment.TRANSLATIONS_FROM_CLIENT_KEY && {
+      'x-client-key': environment.TRANSLATIONS_FROM_CLIENT_KEY,
+    }),
   };
 
   if (url.startsWith('https://')) {
