@@ -2616,7 +2616,6 @@ __metadata:
     react-icons: "npm:5.7.0"
     react-router-dom: "npm:7.18.2"
     rxjs: "npm:7.8.2"
-    tsx: "npm:^4.23.1"
     typescript: "npm:7"
     vite: "npm:8.1.5"
     vite-plugin-compression2: "npm:^2.5.3"

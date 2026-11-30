@@ -21,7 +21,7 @@ run:
 	@scripts/free-port.sh $(call env,PORT)
 	@scripts/free-port.sh $(call env,I18N_SERVER_PORT)
 	@echo ⌛ running development...
-	yarn run types; yarn run serve & yarn run build:watch & yarn run development
+	yarn run serve & yarn run build:watch & yarn run development
 
 run.production:
 	@scripts/free-port.sh $(call env,PORT)
@@ -41,11 +41,6 @@ start:
 typecheck:
 	@echo ⌛ type checking...
 	yarn run typecheck
-	@echo done
-
-types:
-	@echo ⌛ fetching remote types...
-	yarn run types
 	@echo done
 
 # This service's record for a local gateway, in the registry folder outside every repo that the gateway reads.

@@ -17,7 +17,10 @@ RUN yarn install --immutable
 
 COPY . .
 
-RUN yarn build
+ARG KICL_HOST_URL
+
+# The federation plugin only logs a failed type build, so a missing archive stops the image here.
+RUN yarn build && test -s Client/dist/@mf-types.zip
 
 ENV NODE_ENV=production
 
