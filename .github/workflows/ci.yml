@@ -29,9 +29,11 @@ jobs:
 
       - run: yarn lint
 
-      # The server only: the client's types come from the other units, which
-      # don't run on a runner.
-      - run: yarn workspace server run typecheck
+      # The federated module the Ki.CL host loads at runtime. The build reads the
+      # types of the remotes it loads through dev's host, which adds the client key.
+      - run: yarn build && test -s Client/dist/@mf-types.zip
+        env:
+          KICL_HOST_URL: https://dev.ki-cl.com
 
-      # The federated module the Ki.CL host loads at runtime.
-      - run: yarn build
+      # After the build, which downloads the remotes' types the client needs.
+      - run: yarn typecheck

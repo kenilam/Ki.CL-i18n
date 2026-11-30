@@ -52,8 +52,27 @@ export default defineConfig(({ command, mode }) => {
 
     return value;
   };
-  // The dev server's values are read only when it serves, so a build runs without them, as in CI and the image.
   const serve = command === 'serve';
+  // Through the host, which adds the client key, so a build never holds it.
+  const types = () => {
+    const host = read('KICL_HOST_URL');
+
+    return {
+      typesOnBuild: true,
+      remoteTypeUrls: {
+        api: {
+          alias: 'api',
+          zip: `${host}/api/client/@mf-types.zip`,
+          api: `${host}/api/client/@mf-types.d.ts`,
+        },
+        design: {
+          alias: 'design',
+          zip: `${host}/design/client/@mf-types.zip`,
+          api: `${host}/design/client/@mf-types.d.ts`,
+        },
+      },
+    };
+  };
   const server = (): ServerOptions => {
     const key = read('KICL_CLIENT_KEY');
     const service = read(UNITS.i18n.env);
@@ -132,9 +151,9 @@ export default defineConfig(({ command, mode }) => {
           'react-i18next': { singleton: true, requiredVersion: '^17.0.0' },
         },
         dts: {
-          // `scripts/types.ts` downloads them.
-          consumeTypes: false,
-          generateTypes: { compileInChildProcess: true },
+          // The watch build beside the dev server downloads them, and two downloads into one folder would race.
+          consumeTypes: serve ? false : types(),
+          generateTypes: true,
         },
         dev: {
           disableDynamicRemoteTypeHints: true,
