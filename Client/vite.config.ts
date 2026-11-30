@@ -17,14 +17,21 @@ import { UNITS } from './src/standalone/units';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const envDir = path.resolve(root, '..');
 
-const route = (
-  address: string,
-  target: string,
-  to = ''
-): Record<string, ProxyOptions> => {
+const route = ({
+  address,
+  target,
+  key,
+  to = '',
+}: {
+  address: string;
+  target: string;
+  key: string;
+  to?: string;
+}): Record<string, ProxyOptions> => {
   return {
     [address]: {
       changeOrigin: true,
+      headers: { 'x-client-key': key },
       target,
       ws: true,
       rewrite: (requested) => {
@@ -45,37 +52,47 @@ export default defineConfig(({ command, mode }) => {
 
     return value;
   };
-  const apiUrl = env.KICL_API_URL;
   // The dev server's values are read only when it serves, so a build runs without them, as in CI and the image.
   const serve = command === 'serve';
   const server = (): ServerOptions => {
+    const key = read('KICL_CLIENT_KEY');
     const service = read(UNITS.i18n.env);
 
     return {
       port: Number(read('PORT')),
       strictPort: true,
       proxy: {
-        ...route('/api/client', read(UNITS.api.env), '/client'),
-        ...(apiUrl ? route('/api', apiUrl) : {}),
-        ...route(UNITS.i18n.address, service),
-        ...route(UNITS.design.address, read(UNITS.design.env)),
-        ...route('/assets', read('KICL_CORE_URL'), '/assets'),
+        ...route({
+          address: '/api/client',
+          target: read(UNITS.api.env),
+          key,
+          to: '/client',
+        }),
+        ...route({ address: UNITS.i18n.address, target: service, key }),
+        ...route({
+          address: UNITS.design.address,
+          target: read(UNITS.design.env),
+          key,
+        }),
+        ...route({
+          address: '/assets',
+          target: read('KICL_CORE_URL'),
+          key,
+          to: '/assets',
+        }),
       },
     };
   };
 
   return {
     base: './',
-    define: {
-      'import.meta.env.TURNSTILE_SITE_KEY': JSON.stringify(
-        apiUrl ? read('TURNSTILE_SITE_KEY') : ''
-      ),
-    },
     envDir,
     plugins: [
       // A .gz and a .br beside each built file, which the server sends as they are.
       compression({ algorithms: ['gzip', 'brotliCompress'] }),
-      serve && !apiUrl ? api(read('REGISTRY')) : null,
+      serve
+        ? api({ registry: read('REGISTRY'), key: read('KICL_CLIENT_KEY') })
+        : null,
       react(),
       federation({
         name: 'i18n',
