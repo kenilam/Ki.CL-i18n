@@ -1,5 +1,3 @@
-import { GoogleAuth } from 'google-auth-library';
-
 import * as environment from './environment.js';
 import { SOURCE } from './language.js';
 import { Locales, TranslationRuns, Translations } from './models.js';
@@ -26,8 +24,6 @@ const NAMESPACE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** Copy links the site's own pages by path, so an address on the site is a dev address leaking into production. */
 const SITE_ADDRESS = /https?:\/\/([a-z0-9-]+\.)*ki-cl\.com/i;
-
-const AUDIENCE = 'ki-cl-subgraphs';
 
 const isBranch = (value: unknown): value is Branch => {
   return typeof value === 'object' && value !== null;
@@ -414,13 +410,6 @@ async function invoke(url: string, body: unknown): Promise<unknown> {
       'x-client-key': environment.TRANSLATIONS_FROM_CLIENT_KEY,
     }),
   };
-
-  if (url.startsWith('https://')) {
-    const client = await new GoogleAuth().getIdTokenClient(AUDIENCE);
-
-    headers['x-serverless-authorization'] =
-      `Bearer ${await client.idTokenProvider.fetchIdToken(AUDIENCE)}`;
-  }
 
   const response = await fetch(url, {
     method: 'POST',
