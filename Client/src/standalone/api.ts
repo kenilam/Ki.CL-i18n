@@ -54,7 +54,15 @@ const expires = (token: string) => {
   return exp ? `; Expires=${new Date(exp * 1000).toUTCString()}` : '';
 };
 
-const session = async (registry: string, cookie = '') => {
+const session = async ({
+  registry,
+  key,
+  cookie = '',
+}: {
+  registry: string;
+  key: string;
+  cookie?: string;
+}) => {
   if (/(?:^|;\s*)access_token=/.test(cookie)) {
     return [];
   }
@@ -64,7 +72,7 @@ const session = async (registry: string, cookie = '') => {
   });
   const response = await fetch(new URL('/internal/sessions', identity?.url), {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', 'x-client-key': key },
     body: '{}',
   });
   const tokens = (await response.json()) as Record<
@@ -77,7 +85,7 @@ const session = async (registry: string, cookie = '') => {
   });
 };
 
-const api = (registry: string): Plugin => {
+const api = ({ registry, key }: { registry: string; key: string }): Plugin => {
   const folder = registry.replace(/^~(?=\/)/, os.homedir());
 
   return {
@@ -94,9 +102,11 @@ const api = (registry: string): Plugin => {
         },
         transportEntries: {
           '*.http': {
+            headers: [['x-client-key', key]],
             options: {
               subscriptions: {
                 kind: 'ws',
+                headers: [['x-client-key', key]],
                 options: {
                   connectionParams: { cookie: '{context.upgrade.cookie}' },
                 },
@@ -152,7 +162,7 @@ const api = (registry: string): Plugin => {
         const { pathname } = new URL(request.url ?? '/', 'http://localhost');
 
         if (pathname === '/api/session' && request.method === 'POST') {
-          session(folder, request.headers.cookie)
+          session({ registry: folder, key, cookie: request.headers.cookie })
             .then((cookies) => {
               response.setHeader('Set-Cookie', cookies);
               response.setHeader('Content-Type', 'application/json');

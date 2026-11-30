@@ -1,7 +1,7 @@
 const UNITS = {
   api: {
     address: '/api',
-    env: 'KICL_API_CLIENT_URL',
+    env: 'KICL_API_URL',
   },
   design: {
     address: '/design',
