@@ -14,7 +14,7 @@ import { Page } from './page';
 import { Session } from './session';
 
 /** Stands in for Ki.CL when this runs on its own: a session, an API client and a router around the page. */
-const Standalone: React.FunctionComponent = () => {
+const App: React.FunctionComponent = () => {
   // Ki.CL's header applies the theme; without that header, the stand-in does it.
   useResponsive();
 
@@ -32,4 +32,4 @@ const Standalone: React.FunctionComponent = () => {
   );
 };
 
-export { Standalone };
+export { App };

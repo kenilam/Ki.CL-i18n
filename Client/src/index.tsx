@@ -8,7 +8,7 @@ import 'design/core';
 import { Masks } from 'design/icons';
 
 // App
-import { Standalone } from './app';
+import { App } from './app';
 
 // Translations
 import { ready } from './i18n';
@@ -28,7 +28,7 @@ const mount = async () => {
       <StrictMode>
         {/* The icons that components draw as CSS masks, such as a select option's check, as Ki.CL's root has them. */}
         <Masks />
-        <Standalone />
+        <App />
       </StrictMode>
     );
   }

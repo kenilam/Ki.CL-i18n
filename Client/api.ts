@@ -1,6 +1,3 @@
-import { readFile } from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
 import {
   createGatewayRuntime,
   getGraphQLWSOptions,
@@ -11,26 +8,46 @@ import { useServer, type Extra } from 'graphql-ws/use/ws';
 import type { Plugin } from 'vite';
 import { WebSocketServer } from 'ws';
 
-const SERVICES = ['i18n', 'identity'];
 const COOKIES = ['access_token', 'refresh_token', 'aud'] as const;
 
-type ServiceRecord = { name: string; url: string; sdl: string };
+/** Each service the page composes, by name, at its own root. */
+type Services = { identity: string } & Record<string, string>;
 
-const records = (registry: string) => {
-  return Promise.all(
-    SERVICES.map(async (name) => {
-      return JSON.parse(
-        await readFile(path.join(registry, 'services', `${name}.json`), 'utf8')
-      ) as ServiceRecord;
-    })
-  );
+const schema = async ({
+  name,
+  root,
+  key,
+}: {
+  name: string;
+  root: string;
+  key: string;
+}) => {
+  const url = new URL('/api', root);
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-client-key': key },
+    body: JSON.stringify({ query: '{ _service { sdl } }' }),
+  });
+  const { data } = (await response.json()) as {
+    data: { _service: { sdl: string } };
+  };
+
+  return { name, url: url.href, typeDefs: parse(data._service.sdl) };
 };
 
-const supergraph = async (registry: string) => {
+const supergraph = async ({
+  services,
+  key,
+}: {
+  services: Services;
+  key: string;
+}) => {
   const result = composeServices(
-    (await records(registry)).map(({ name, url, sdl }) => {
-      return { name, url, typeDefs: parse(sdl) };
-    })
+    await Promise.all(
+      Object.entries(services).map(([name, root]) => {
+        return schema({ name, root, key });
+      })
+    )
   );
 
   if (result.errors) {
@@ -55,11 +72,11 @@ const expires = (token: string) => {
 };
 
 const session = async ({
-  registry,
+  identity,
   key,
   cookie = '',
 }: {
-  registry: string;
+  identity: string;
   key: string;
   cookie?: string;
 }) => {
@@ -67,10 +84,7 @@ const session = async ({
     return [];
   }
 
-  const identity = (await records(registry)).find(({ name }) => {
-    return name === 'identity';
-  });
-  const response = await fetch(new URL('/internal/sessions', identity?.url), {
+  const response = await fetch(new URL('/internal/sessions', identity), {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-client-key': key },
     body: '{}',
@@ -85,11 +99,15 @@ const session = async ({
   });
 };
 
-const api = ({ registry, key }: { registry: string; key: string }): Plugin => {
-  const folder = registry.replace(/^~(?=\/)/, os.homedir());
-
+const api = ({
+  services,
+  key,
+}: {
+  services: Services;
+  key: string;
+}): Plugin => {
   return {
-    name: 'standalone-api',
+    name: 'api',
     apply: 'serve',
     configureServer(server) {
       const runtime = createGatewayRuntime({
@@ -98,7 +116,7 @@ const api = ({ registry, key }: { registry: string; key: string }): Plugin => {
         graphiql: false,
         pollingInterval: 30_000,
         supergraph: () => {
-          return supergraph(folder);
+          return supergraph({ services, key });
         },
         transportEntries: {
           '*.http': {
@@ -162,7 +180,11 @@ const api = ({ registry, key }: { registry: string; key: string }): Plugin => {
         const { pathname } = new URL(request.url ?? '/', 'http://localhost');
 
         if (pathname === '/api/session' && request.method === 'POST') {
-          session({ registry: folder, key, cookie: request.headers.cookie })
+          session({
+            identity: services.identity,
+            key,
+            cookie: request.headers.cookie,
+          })
             .then((cookies) => {
               response.setHeader('Set-Cookie', cookies);
               response.setHeader('Content-Type', 'application/json');
