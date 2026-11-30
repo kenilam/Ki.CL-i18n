@@ -3,11 +3,6 @@ steps:
     name: gcr.io/cloud-builders/docker
     args: ['build', '--no-cache', '--build-arg', 'KICL_HOST_URL=$_HOST_URL', '-t', '$_IMAGE', '.']
 
-  - id: Check
-    name: $_IMAGE
-    entrypoint: bash
-    args: ['-c', 'cd /src && node_modules/.bin/tsx --tsconfig Server/tsconfig.json Server/scripts/registry.ts check $_REGISTRY_BUCKET']
-
   - id: Push
     name: gcr.io/cloud-builders/docker
     args: ['push', '$_IMAGE']
@@ -19,7 +14,7 @@ steps:
     entrypoint: node
     allowFailure: true
     env:
-      - BUCKET=$_REGISTRY_BUCKET
+      - KICL_I18N_URL=$_I18N_URL
     secretEnv: ['KICL_CLIENT_KEY']
     args: ['scripts/words.mjs', '$_LOCALES']
 
@@ -34,19 +29,14 @@ steps:
           --region=$_DEPLOY_REGION \
           --labels=managed-by=gcp-cloud-build-deploy-cloud-run,commit-sha=$COMMIT_SHA,gcb-build-id=$BUILD_ID \
           --quiet
-        gcloud run services describe $_SERVICE_NAME --region=$_DEPLOY_REGION --format='value(status.url)' > /workspace/url
 
-  - id: Publish
-    name: $_IMAGE
-    entrypoint: bash
-    args: ['-c', 'cd /src && node_modules/.bin/tsx --tsconfig Server/tsconfig.json Server/scripts/registry.ts publish $_REGISTRY_BUCKET "$(cat /workspace/url)/api"']
 
 substitutions:
   _AR_HOSTNAME: us-central1-docker.pkg.dev
   _AR_REPOSITORY: cloud-run-source-deploy
   _DEPLOY_REGION: us-central1
   _SERVICE_NAME: ki-cl-i18n-dev
-  _REGISTRY_BUCKET: ki-cl-registry-dev
+  _I18N_URL: https://ki-cl-i18n-dev-3b7w7lzexq-uc.a.run.app
   _HOST_URL: https://dev.ki-cl.com
   _LOCALES: Client/src/locales
   _IMAGE: ${_AR_HOSTNAME}/${PROJECT_ID}/${_AR_REPOSITORY}/ki.cl-i18n/${_SERVICE_NAME}:${COMMIT_SHA}

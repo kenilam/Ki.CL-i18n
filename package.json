@@ -19,7 +19,6 @@
     "lint": "oxlint",
     "locales": "yarn workspace server run script:locales",
     "serve": "yarn workspace server run serve",
-    "registry": "yarn workspace server run registry",
     "translations": "yarn workspace server run script:translations",
     "typecheck": "yarn workspace client run typecheck && yarn workspace server run typecheck"
   },

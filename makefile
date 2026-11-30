@@ -43,12 +43,6 @@ typecheck:
 	yarn run typecheck
 	@echo done
 
-# This service's record for a local gateway, in the registry folder outside every repo that the gateway reads.
-registry.local:
-	@mkdir -p $(call env,REGISTRY)/services
-	@yarn run registry record $(call env,KICL_I18N_URL)/api > $(call env,REGISTRY)/services/i18n.json
-	@echo "wrote $(call env,REGISTRY)/services/i18n.json"
-
 # This repo's English, sent to KICL_I18N_URL in .env the way each deploy's Words step sends it. A release later, words.prune also removes the keys the files no longer have.
 words:
 	@node --env-file-if-exists=.env scripts/words.mjs Client/src/locales
