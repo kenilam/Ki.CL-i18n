@@ -3,7 +3,7 @@ import i18next, { type BackendModule, type ResourceKey } from 'i18next';
 import { loadTranslations } from 'i18n/translations';
 
 interface BackendOptions {
-  /** Where the gateway answers. */
+  /** Where the api answers. */
   uri?: string;
   /** The consumer's own words for when the API can't answer, such as its bundled English. */
   fallback?: (
