@@ -1,0 +1,26 @@
+diff --git a/dist/esm/index.mjs b/dist/esm/index.mjs
+index 1d514ed421a93188d1721d7f14dc31695cc63be8..3e37471e68624a01daab00b86a3c68116ce20ea8 100644
+--- a/dist/esm/index.mjs
++++ b/dist/esm/index.mjs
+@@ -230,7 +230,7 @@ const normalizeConsumeTypesOptions = ({ context, dtsOptions, pluginOptions }) =>
+ };
+ const consumeTypesAPI = async (dtsManagerOptions, cb) => {
+ 	return (typeof dtsManagerOptions.host.remoteTypeUrls === "function" ? dtsManagerOptions.host.remoteTypeUrls() : Promise.resolve(dtsManagerOptions.host.remoteTypeUrls)).then((remoteTypeUrls) => {
+-		consumeTypes({
++		return consumeTypes({
+ 			...dtsManagerOptions,
+ 			host: {
+ 				...dtsManagerOptions.host,
+diff --git a/dist/index.js b/dist/index.js
+index bf08cdf0fa0838690eb6edcad2c162b61dd018d6..c73b3454df981dcfa512e58aa2c87b195b83f3e1 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -232,7 +232,7 @@ const normalizeConsumeTypesOptions = ({ context, dtsOptions, pluginOptions }) =>
+ };
+ const consumeTypesAPI = async (dtsManagerOptions, cb) => {
+ 	return (typeof dtsManagerOptions.host.remoteTypeUrls === "function" ? dtsManagerOptions.host.remoteTypeUrls() : Promise.resolve(dtsManagerOptions.host.remoteTypeUrls)).then((remoteTypeUrls) => {
+-		require_consumeTypes.consumeTypes({
++		return require_consumeTypes.consumeTypes({
+ 			...dtsManagerOptions,
+ 			host: {
+ 				...dtsManagerOptions.host,
