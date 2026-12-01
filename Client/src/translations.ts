@@ -51,7 +51,7 @@ async function loadTranslations(
   if (!body.data?.i18nTranslations) {
     throw new Error(
       body.errors?.[0]?.message ??
-        `The translations answered ${response.status}.`
+        `The translations answered ${response.status} with ${JSON.stringify(body).slice(0, 200)}.`
     );
   }
 
