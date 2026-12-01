@@ -72,6 +72,8 @@ TranslationSchema.index(
   { unique: true }
 );
 
+TranslationSchema.index({ updatedAt: 1 });
+
 export const Translations = mongoose.model<ITranslation>(
   'Translations',
   TranslationSchema

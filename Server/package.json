@@ -18,13 +18,9 @@
     "@types/express": "^5.0.6",
     "@types/node": "26",
     "@types/ws": "^8.18.2",
-    "tsx": "^4.23.1",
     "typescript": "7"
   },
   "scripts": {
-    "serve": "tsx --tsconfig tsconfig.json index.ts",
-    "script:locales": "tsx --tsconfig tsconfig.json scripts/locales.ts",
-    "script:translations": "tsx --tsconfig tsconfig.json scripts/translations.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   }
 }

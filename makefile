@@ -26,7 +26,7 @@ run:
 run.production:
 	@scripts/free-port.sh $(call env,PORT)
 	@echo ⌛ running production...
-	yarn run build && NODE_ENV=production yarn run serve
+	yarn run build && yarn run build:server && NODE_ENV=production node Server/dist/index.js
 
 run.server:
 	@echo ⌛ running the server...
