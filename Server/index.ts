@@ -1,6 +1,5 @@
 import { createServer } from 'node:http';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { ApolloServer } from '@apollo/server';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer';
@@ -15,7 +14,11 @@ import { connect } from './database.js';
 import { precompressed } from './precompressed.js';
 import { schema, type Context } from './schema.js';
 import { acceptLanguages } from './language.js';
-import { availableAcceptLanguages, localeTags, refresh } from './store.js';
+import {
+  availableAcceptLanguages,
+  localeTags,
+  refresh,
+} from './store/index.js';
 import {
   copy,
   namespacesOf,
@@ -25,9 +28,7 @@ import {
   translationsFor,
 } from './words.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-
-const DIST = path.join(root, 'Client/dist');
+const DIST = path.resolve('Client/dist');
 
 /** Set in production only: the dev service it copies translations from, since production never translates. */
 const TRANSLATIONS_FROM = process.env.TRANSLATIONS_FROM?.replace(/\/$/, '');

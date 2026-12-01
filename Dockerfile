@@ -13,7 +13,6 @@ COPY .yarn/patches ./.yarn/patches
 COPY Client/package.json ./Client/
 COPY Server/package.json ./Server/
 
-# Dev dependencies are needed: the build uses Vite and the server runs on tsx.
 RUN yarn install --immutable
 
 COPY . .
@@ -23,8 +22,10 @@ ARG KICL_HOST_URL
 # The federation plugin only logs a failed type build, so a missing archive stops the image here.
 RUN yarn build && test -s Client/dist/@mf-types.zip
 
+RUN yarn build:server
+
 ENV NODE_ENV=production
 
 EXPOSE 8080
 
-CMD ["yarn", "serve"]
+CMD ["node", "Server/dist/index.js"]

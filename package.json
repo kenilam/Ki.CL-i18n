@@ -14,12 +14,13 @@
   ],
   "scripts": {
     "build": "yarn workspace client run build",
+    "build:server": "esbuild Server/index.ts --bundle --platform=node --format=esm --packages=external --outfile=Server/dist/index.js",
     "build:watch": "yarn workspace client run build --watch",
     "development": "yarn workspace client run dev",
     "lint": "oxlint",
-    "locales": "yarn workspace server run script:locales",
-    "serve": "yarn workspace server run serve",
-    "translations": "yarn workspace server run script:translations",
+    "locales": "tsx --tsconfig Server/tsconfig.json Server/scripts/locales.ts",
+    "serve": "tsx --tsconfig Server/tsconfig.json Server/index.ts",
+    "translations": "tsx --tsconfig Server/tsconfig.json Server/scripts/translations.ts",
     "typecheck": "yarn workspace client run typecheck && yarn workspace server run typecheck"
   },
   "author": "Keni Lam",
@@ -29,6 +30,7 @@
     "url": "git+https://github.com/kenilam/Ki.CL-i18n.git"
   },
   "devDependencies": {
+    "esbuild": "~0.28.2",
     "oxlint": "^1.76.0",
     "prettier": "3.9.9",
     "tsx": "^4.23.1"

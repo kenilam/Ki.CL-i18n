@@ -11,7 +11,7 @@ import {
   findTranslations,
   type AcceptLanguageStatus,
   type Translation,
-} from './store.js';
+} from './store/index.js';
 import * as federation from './federation.js';
 
 export interface Context {
@@ -21,10 +21,7 @@ export interface Context {
 
 type Update = { i18nAcceptLanguagesUpdated: AcceptLanguageStatus[] };
 
-export const typeDefs = readFileSync(
-  new URL('./schema.graphql', import.meta.url),
-  'utf8'
-);
+export const typeDefs = readFileSync('Server/schema.graphql', 'utf8');
 
 const MAX_NAMESPACES = 16;
 const NAMESPACE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
