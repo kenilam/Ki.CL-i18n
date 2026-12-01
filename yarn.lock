@@ -1309,14 +1309,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@module-federation/dts-plugin@npm:2.9.3":
-  version: 2.9.3
-  resolution: "@module-federation/dts-plugin@npm:2.9.3"
+"@module-federation/dts-plugin@npm:2.9.4":
+  version: 2.9.4
+  resolution: "@module-federation/dts-plugin@npm:2.9.4"
   dependencies:
-    "@module-federation/error-codes": "npm:2.9.3"
-    "@module-federation/managers": "npm:2.9.3"
-    "@module-federation/sdk": "npm:2.9.3"
-    "@module-federation/third-party-dts-extractor": "npm:2.9.3"
+    "@module-federation/error-codes": "npm:2.9.4"
+    "@module-federation/managers": "npm:2.9.4"
+    "@module-federation/sdk": "npm:2.9.4"
+    "@module-federation/third-party-dts-extractor": "npm:2.9.4"
     adm-zip: "npm:^0.6.1"
     isomorphic-ws: "npm:5.0.0"
     undici: "npm:7.30.1"
@@ -1327,18 +1327,18 @@ __metadata:
   peerDependenciesMeta:
     vue-tsc:
       optional: true
-  checksum: 10c0/e7edc1201344d44adeb5a4869753ebdff742db64400a09e513a1b68ac5fab188e2829c1d7bb5ab6e9552bb2e9c3cf9f624656049ce6a395ab62acfaf7b6223f6
+  checksum: 10c0/d043f30aecddbdbe32971c08ee7babec8e82492f7da318d5dbeb3bc395b6e951553e4145b401af5d7ff6215404cb335aa85f47d056875cadb6d92f6a399df265
   languageName: node
   linkType: hard
 
-"@module-federation/dts-plugin@patch:@module-federation/dts-plugin@npm%3A2.9.3#~/.yarn/patches/@module-federation-dts-plugin-npm-2.9.3-917c2d41b4.patch":
-  version: 2.9.3
-  resolution: "@module-federation/dts-plugin@patch:@module-federation/dts-plugin@npm%3A2.9.3#~/.yarn/patches/@module-federation-dts-plugin-npm-2.9.3-917c2d41b4.patch::version=2.9.3&hash=478ab9"
+"@module-federation/dts-plugin@patch:@module-federation/dts-plugin@npm%3A2.9.4#~/.yarn/patches/@module-federation-dts-plugin-npm-2.9.4-634114a801.patch":
+  version: 2.9.4
+  resolution: "@module-federation/dts-plugin@patch:@module-federation/dts-plugin@npm%3A2.9.4#~/.yarn/patches/@module-federation-dts-plugin-npm-2.9.4-634114a801.patch::version=2.9.4&hash=478ab9"
   dependencies:
-    "@module-federation/error-codes": "npm:2.9.3"
-    "@module-federation/managers": "npm:2.9.3"
-    "@module-federation/sdk": "npm:2.9.3"
-    "@module-federation/third-party-dts-extractor": "npm:2.9.3"
+    "@module-federation/error-codes": "npm:2.9.4"
+    "@module-federation/managers": "npm:2.9.4"
+    "@module-federation/sdk": "npm:2.9.4"
+    "@module-federation/third-party-dts-extractor": "npm:2.9.4"
     adm-zip: "npm:^0.6.1"
     isomorphic-ws: "npm:5.0.0"
     undici: "npm:7.30.1"
@@ -1349,14 +1349,7 @@ __metadata:
   peerDependenciesMeta:
     vue-tsc:
       optional: true
-  checksum: 10c0/f546d212bfff8be88243a5e43e13f410d88c44ad52125736d53b09d1f3cb8558f350085b1dfffa146ad23bc4da848593116233d7184ed33f0b314e521404249d
-  languageName: node
-  linkType: hard
-
-"@module-federation/error-codes@npm:2.9.3":
-  version: 2.9.3
-  resolution: "@module-federation/error-codes@npm:2.9.3"
-  checksum: 10c0/1aa4f0ac7d7e2c6e20dcf44039928932a069d8919107b6f3d5a718230c3c4247a10821e90bb5dbe2bc4bbee73a6b200596c07205f73e802840cb9e7421ddd74a
+  checksum: 10c0/c80c3e8c1293434908cc65d40489b39f8ebfa6ed579fd870123b8e1bc0f708e8e68b6d6ee50f0f8bb342fdd77d723b50315d3f8e5f754adc9ed22676dbae5b3b
   languageName: node
   linkType: hard
 
@@ -1367,22 +1360,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@module-federation/managers@npm:2.9.3":
-  version: 2.9.3
-  resolution: "@module-federation/managers@npm:2.9.3"
+"@module-federation/managers@npm:2.9.4":
+  version: 2.9.4
+  resolution: "@module-federation/managers@npm:2.9.4"
   dependencies:
-    "@module-federation/sdk": "npm:2.9.3"
-  checksum: 10c0/7a24de125a2b963979f87cf9ff394031c0b318c3a52d6bd7fcce71e3974091dcd117ceaf82440465ec22ebfe5c2db1069eaa8e6df26af2de4b6cd9d46f2519e1
-  languageName: node
-  linkType: hard
-
-"@module-federation/runtime-core@npm:2.9.3":
-  version: 2.9.3
-  resolution: "@module-federation/runtime-core@npm:2.9.3"
-  dependencies:
-    "@module-federation/error-codes": "npm:2.9.3"
-    "@module-federation/sdk": "npm:2.9.3"
-  checksum: 10c0/9c6aac5570a223913d6c1325ad4b9c0a2a728ac65190b0ccb6e2e512f6afcae9eb861b0b63fe7d713754f67108303a8ed64acc0369e19276cf513bc752c1666e
+    "@module-federation/sdk": "npm:2.9.4"
+  checksum: 10c0/f3ac680f84d9742c125960b7a61ec44e18cf22e05434480dcd3eae3072eb3e24bd5b48a72fa5675718663497023139dded49992baf9e4c1032706bd5b537e957
   languageName: node
   linkType: hard
 
@@ -1396,18 +1379,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@module-federation/runtime@npm:2.9.3":
-  version: 2.9.3
-  resolution: "@module-federation/runtime@npm:2.9.3"
-  dependencies:
-    "@module-federation/error-codes": "npm:2.9.3"
-    "@module-federation/runtime-core": "npm:2.9.3"
-    "@module-federation/sdk": "npm:2.9.3"
-  checksum: 10c0/cf2dd73d078720d30850770907817603df284e1855c02dd435183b04b848b3b1556207479812a4e1e1ce01dea37792e39279bc8b4aa056d93465f05327b20575
-  languageName: node
-  linkType: hard
-
-"@module-federation/runtime@npm:^2.9.4":
+"@module-federation/runtime@npm:2.9.4, @module-federation/runtime@npm:^2.9.4":
   version: 2.9.4
   resolution: "@module-federation/runtime@npm:2.9.4"
   dependencies:
@@ -1418,13 +1390,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@module-federation/sdk@npm:2.9.3":
-  version: 2.9.3
-  resolution: "@module-federation/sdk@npm:2.9.3"
-  checksum: 10c0/82584160ea309c6cae4055002390af5a84f38bf46025bbb264e7b4e1dbe82b42d0af93c80abeee2d9d8d136ddb0a4119940da413c4471b363c4b6d8b19424fb5
-  languageName: node
-  linkType: hard
-
 "@module-federation/sdk@npm:2.9.4":
   version: 2.9.4
   resolution: "@module-federation/sdk@npm:2.9.4"
@@ -1432,23 +1397,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@module-federation/third-party-dts-extractor@npm:2.9.3":
-  version: 2.9.3
-  resolution: "@module-federation/third-party-dts-extractor@npm:2.9.3"
-  checksum: 10c0/edb34ba6d5aaa350f0eab00b647ecc33f81a0c8e2b375d0b1421b49ef06a9d0ea67ef5afba6727019ee698ea7abc440680bed7c0ae3df08f6b3fbdf244d946a6
+"@module-federation/third-party-dts-extractor@npm:2.9.4":
+  version: 2.9.4
+  resolution: "@module-federation/third-party-dts-extractor@npm:2.9.4"
+  checksum: 10c0/f9fa09dfe3f6686b8b1b01dfb9cd5fb30e39d7567adedeb87f28bedfcf3f439b0e28ce792b17e735d6d6fdbe8e58728b6e9ba4e3ccde4381b6f44b0f9d398a32
   languageName: node
   linkType: hard
 
-"@module-federation/vite@npm:^1.20.0":
-  version: 1.25.0
-  resolution: "@module-federation/vite@npm:1.25.0"
+"@module-federation/vite@npm:^1.25.1":
+  version: 1.25.1
+  resolution: "@module-federation/vite@npm:1.25.1"
   dependencies:
-    "@module-federation/dts-plugin": "npm:2.9.3"
-    "@module-federation/runtime": "npm:2.9.3"
-    "@module-federation/sdk": "npm:2.9.3"
+    "@module-federation/dts-plugin": "npm:2.9.4"
+    "@module-federation/runtime": "npm:2.9.4"
+    "@module-federation/sdk": "npm:2.9.4"
   peerDependencies:
     vite: ^5.1.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
-  checksum: 10c0/124771eed3bbfa755e5845eaf66049e89c746ca9b145821b05446ac0b031962d565d9407035a8a5235fa8367f286e9a564451a25b4497eef6f4c4bf6360ae87a
+  checksum: 10c0/9927ec4606bbd5fd45d835a2bb87ad3ae3746147855d5e378c2a7eaa707724796fdb327e90f09ac400b9fe9ce1e9f14c8140cbaba66535b2b60f0d2c9231511c
   languageName: node
   linkType: hard
 
@@ -2468,7 +2433,7 @@ __metadata:
     "@graphql-mesh/transport-http": "npm:^1.2.7"
     "@graphql-mesh/transport-ws": "npm:^2.1.3"
     "@module-federation/runtime": "npm:^2.9.4"
-    "@module-federation/vite": "npm:^1.20.0"
+    "@module-federation/vite": "npm:^1.25.1"
     "@theguild/federation-composition": "npm:^0.27.2"
     "@types/node": "npm:26"
     "@types/react": "npm:19.2.17"
