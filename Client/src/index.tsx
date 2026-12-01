@@ -24,6 +24,8 @@ const mount = async () => {
   await ready;
 
   if (appRoot) {
+    appRoot.removeAttribute('aria-busy');
+
     ReactDOM.createRoot(appRoot).render(
       <StrictMode>
         {/* The icons that components draw as CSS masks, such as a select option's check, as Ki.CL's root has them. */}
