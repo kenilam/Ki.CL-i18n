@@ -14,9 +14,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@apollo/client@npm:4.2.8":
-  version: 4.2.8
-  resolution: "@apollo/client@npm:4.2.8"
+"@apollo/client@npm:4.3.9":
+  version: 4.3.9
+  resolution: "@apollo/client@npm:4.3.9"
   dependencies:
     "@graphql-typed-document-node/core": "npm:^3.1.1"
     "@wry/caches": "npm:^1.0.0"
@@ -41,7 +41,7 @@ __metadata:
       optional: true
     subscriptions-transport-ws:
       optional: true
-  checksum: 10c0/ec98549965edc40eba5bd869f2633e6b1097ba5a87d92eb2d0325d8079663ca16cf856e1b1e7767bce47c0d9f617bcf82442fc6dcb3a00b28806be781b827c0a
+  checksum: 10c0/f97db997f1d4acedb226584f3c10b088fd59d1e6ae228d568406e1397d127a1440a82b7b3cdd8b308a4328a4d7157c21b36486f59827982852127391f1f4edf1
   languageName: node
   linkType: hard
 
@@ -83,8 +83,8 @@ __metadata:
   linkType: hard
 
 "@apollo/server@npm:^5.5.1":
-  version: 5.5.2
-  resolution: "@apollo/server@npm:5.5.2"
+  version: 5.5.4
+  resolution: "@apollo/server@npm:5.5.4"
   dependencies:
     "@apollo/cache-control-types": "npm:^1.0.3"
     "@apollo/server-gateway-interface": "npm:^2.0.0"
@@ -110,7 +110,7 @@ __metadata:
     whatwg-mimetype: "npm:^4.0.0"
   peerDependencies:
     graphql: ^16.11.0
-  checksum: 10c0/0cfb746bb654b1716ec9f9bab88c14665def6269cd0715bda953cb650f33363c70c80c0a251fdc602c72a9d28ad532a5ffe80b30517b74ead22f94a897dbed37
+  checksum: 10c0/aa5778c2dbe3350abafd549bdb59917962f4e905cf62f1c6a12de9fda98f0dcee21486d1b027b8dd2e164f984a0a221078a617e6be2191ee49999bf5f0e46949
   languageName: node
   linkType: hard
 
@@ -2428,7 +2428,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "client@workspace:Client"
   dependencies:
-    "@apollo/client": "npm:4.2.8"
+    "@apollo/client": "npm:4.3.9"
     "@graphql-hive/gateway-runtime": "npm:^2.14.2"
     "@graphql-mesh/transport-http": "npm:^1.2.7"
     "@graphql-mesh/transport-ws": "npm:^2.1.3"
