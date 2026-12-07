@@ -1,46 +1,52 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
-// Components
-import { Layout, Spinner } from 'design/components';
+// API
+import { onEnded, onUnauthenticated, refresh } from 'api/client';
 
-// Status
-import { Status500 } from 'design/status';
+// Notifications
+import { useNotificationContext } from 'notification';
 
-// Hooks
-import { useTranslation } from 'design/hooks';
-import { useSession } from './use-session';
+import { Words } from './words';
 
+const API = '/api';
+
+/** Resolves once the browser holds a session, or with the words for a 401 over the page. */
+const checkSession = async () => {
+  if (await refresh(API)) {
+    return undefined;
+  }
+
+  return {
+    title: <Words context='failed' />,
+    message: <Words context='cookies' />,
+  };
+};
+
+/** Repairs the session when the API refuses it, and tells the visitor in the bell when their signed-in session ended. */
 const Session: React.FunctionComponent<React.PropsWithChildren> = ({
   children,
 }) => {
-  const { t } = useTranslation('i18n');
-  const stage = useSession();
+  const { push } = useNotificationContext();
 
-  if (stage === 'failed') {
-    return (
-      <Status500
-        message={t('session', { context: 'retry' })}
-        title={t('session', { context: 'failed' })}
-      />
-    );
-  }
+  useEffect(() => {
+    return onUnauthenticated(() => {
+      return refresh(API);
+    });
+  }, []);
 
-  if (stage === 'ready') {
-    return children;
-  }
+  useEffect(() => {
+    return onEnded(() => {
+      push({
+        id: crypto.randomUUID(),
+        level: 'WARNING',
+        namespace: 'i18n',
+        title: { key: 'session', values: { context: 'ended' } },
+        message: { key: 'session', values: { context: 'guest' } },
+      });
+    });
+  }, [push]);
 
-  return (
-    <Layout
-      alignContent='center'
-      justifyContent='center'
-      justifyItems='center'
-      fullScreen
-    >
-      <main>
-        <Spinner in />
-      </main>
-    </Layout>
-  );
+  return children;
 };
 
-export { Session };
+export { Session, checkSession };
