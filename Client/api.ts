@@ -5,10 +5,11 @@ import {
 import { composeServices } from '@theguild/federation-composition';
 import { parse } from 'graphql';
 import { useServer, type Extra } from 'graphql-ws/use/ws';
+import { createRemoteJWKSet, errors, jwtVerify } from 'jose';
 import type { Plugin } from 'vite';
 import { WebSocketServer } from 'ws';
 
-const COOKIES = ['access_token', 'refresh_token', 'aud'] as const;
+type Keys = ReturnType<typeof createRemoteJWKSet>;
 
 /** Each service the page composes, by name, at its own root. */
 type Services = { identity: string } & Record<string, string>;
@@ -63,40 +64,102 @@ const supergraph = async ({
   return result.supergraphSdl;
 };
 
-const expires = (token: string) => {
-  const { exp } = JSON.parse(
-    Buffer.from(token.split('.')[1] ?? '', 'base64url').toString()
-  ) as { exp?: number };
+const live = async ({ keys, cookie = '' }: { keys: Keys; cookie?: string }) => {
+  const token = /(?:^|;\s*)access_token=([^;]*)/.exec(cookie)?.[1];
 
-  return exp ? `; Expires=${new Date(exp * 1000).toUTCString()}` : '';
+  if (!token) {
+    return undefined;
+  }
+
+  try {
+    const { payload } = await jwtVerify(token, keys, {
+      algorithms: ['EdDSA'],
+      typ: 'at+jwt',
+      requiredClaims: ['sub', 'iat', 'exp'],
+    });
+
+    return payload.sub;
+  } catch (error) {
+    if (
+      error instanceof errors.JWKSTimeout ||
+      !(error instanceof errors.JOSEError)
+    ) {
+      throw error;
+    }
+
+    return undefined;
+  }
+};
+
+const post = async ({
+  identity,
+  key,
+  path,
+  body,
+  cookie,
+  forwarded,
+}: {
+  identity: string;
+  key: string;
+  path: string;
+  body: Record<string, string>;
+  cookie?: string;
+  forwarded: string;
+}) => {
+  const response = await fetch(new URL(path, identity), {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-client-key': key,
+      forwarded,
+      ...(cookie ? { cookie } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Identity answered ${response.status} to ${path}.`);
+  }
+
+  return response;
 };
 
 const session = async ({
   identity,
   key,
-  cookie = '',
+  keys,
+  cookie,
+  forwarded,
 }: {
   identity: string;
   key: string;
+  keys: Keys;
   cookie?: string;
+  forwarded: string;
 }) => {
-  if (/(?:^|;\s*)access_token=/.test(cookie)) {
-    return [];
+  const sub = await live({ keys, cookie });
+  const browser = { identity, key, cookie, forwarded };
+  const repaired = await post({
+    ...browser,
+    path: '/internal/sessions',
+    body: sub ? { sub } : {},
+  });
+  const { needed, ended } = (await repaired.json()) as {
+    needed: boolean;
+    ended: boolean;
+  };
+
+  if (!needed) {
+    return { ended, cookies: repaired.headers.getSetCookie() };
   }
 
-  const response = await fetch(new URL('/internal/sessions', identity), {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-client-key': key },
-    body: '{}',
+  const issued = await post({
+    ...browser,
+    path: '/internal/sessions/new',
+    body: {},
   });
-  const tokens = (await response.json()) as Record<
-    (typeof COOKIES)[number],
-    string
-  >;
 
-  return COOKIES.map((name) => {
-    return `${name}=${encodeURIComponent(tokens[name])}; Path=/; SameSite=Lax${name === 'aud' ? '' : '; HttpOnly'}${name === 'access_token' ? expires(tokens[name]) : ''}`;
-  });
+  return { ended, cookies: issued.headers.getSetCookie() };
 };
 
 const api = ({
@@ -110,6 +173,10 @@ const api = ({
     name: 'api',
     apply: 'serve',
     configureServer(server) {
+      const keys = createRemoteJWKSet(
+        new URL('/.well-known/jwks.json', services.identity),
+        { headers: { 'x-client-key': key } }
+      );
       const runtime = createGatewayRuntime({
         graphqlEndpoint: '/api',
         landingPage: false,
@@ -138,10 +205,15 @@ const api = ({
               cookie: request.headers.get('cookie') ?? undefined,
               'accept-language':
                 request.headers.get('accept-language') ?? undefined,
+              forwarded: `proto=${new URL(request.url).protocol.slice(0, -1)}`,
             };
           },
-          fromSubgraphsToClient: ({ response }) => {
+          fromSubgraphsToClient: ({ response, subgraphName }) => {
             return {
+              'set-cookie':
+                subgraphName === 'identity'
+                  ? response.headers.getSetCookie()
+                  : undefined,
               'content-language':
                 response.headers.get('content-language') ?? undefined,
             };
@@ -183,12 +255,14 @@ const api = ({
           session({
             identity: services.identity,
             key,
+            keys,
             cookie: request.headers.cookie,
+            forwarded: `proto=${'encrypted' in request.socket ? 'https' : 'http'}`,
           })
-            .then((cookies) => {
+            .then(({ ended, cookies }) => {
               response.setHeader('Set-Cookie', cookies);
               response.setHeader('Content-Type', 'application/json');
-              response.end(JSON.stringify({ changed: cookies.length > 0 }));
+              response.end(JSON.stringify({ ended }));
             })
             .catch(next);
           return;

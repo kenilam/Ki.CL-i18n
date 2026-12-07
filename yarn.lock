@@ -2444,6 +2444,7 @@ __metadata:
     graphql: "npm:17"
     graphql-ws: "npm:^6.2.0"
     i18next: "npm:26.4.3"
+    jose: "npm:^6.2.18"
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
     react-i18next: "npm:17.0.16"
@@ -3150,6 +3151,13 @@ __metadata:
   peerDependencies:
     ws: "*"
   checksum: 10c0/99c1066b00612df3988692739c5317c3caa4e79975b6e22f1dd4e75b9edab30657d3300ff78e077bf60680f529aadfedbfe3e33d177a0557900ed37283322e9f
+  languageName: node
+  linkType: hard
+
+"jose@npm:^6.2.18":
+  version: 6.3.0
+  resolution: "jose@npm:6.3.0"
+  checksum: 10c0/2aee88737a925ca93c96687b3ea6ed17494017c5fc38ead15fa84eaa9db9410aad8236823a6a949dc177bc51c2736a1acb64b47bd57cf6de8d547396f01552a1
   languageName: node
   linkType: hard
 
