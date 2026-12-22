@@ -52,8 +52,10 @@ words.prune:
 
 # Repairs, against MONGODB_DATABASE with this service's own database user. Each repo sends its own English and the nightly run fills in the rest.
 #   make translations.translate LANGUAGES="fr ja"
+# drop removes a whole namespace, English included, or with FIELD one string's translations, in LANGUAGES or in every language.
+#   make translations.drop NAMESPACE=resume FIELD=headline LANGUAGES="de de-CH"
 translations.drop:
-	@yarn run translations drop "$(NAMESPACE)"
+	@yarn run translations drop "$(NAMESPACE)$(if $(FIELD),:$(FIELD))" $$LANGUAGES
 
 translations.translate:
 	@yarn run translations translate $$LANGUAGES
