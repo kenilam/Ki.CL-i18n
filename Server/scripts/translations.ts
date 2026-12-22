@@ -5,13 +5,15 @@
  *
  * Run:
  *   npx tsx Server/scripts/translations.ts drop resume
+ *   npx tsx Server/scripts/translations.ts drop resume:headline [accept-language...]
  *   npx tsx Server/scripts/translations.ts translate [accept-language...]
  *   npx tsx Server/scripts/translations.ts copy [accept-language...]
  *   npx tsx Server/scripts/translations.ts reuse <namespace>:<field> <namespace>:<field>
  *   npx tsx Server/scripts/translations.ts nest <namespace>:<field> <namespace>:<field>
  *
  * `copy` takes translations from TRANSLATIONS_FROM instead of the model, as
- * production does.
+ * production does. `drop` with a field removes that one string's translations
+ * and keeps its English, so the next `translate` or `copy` makes it again.
  */
 import '@/environment.js';
 
@@ -24,7 +26,7 @@ import { copy, translate, translatedLocales } from '@/words.js';
 import { nest, reuse } from './moved.js';
 
 const USAGE =
-  'Usage: translations.ts drop <namespace> | translate|copy [accept-language...] | reuse|nest <namespace:field> <namespace:field>';
+  'Usage: translations.ts drop <namespace> | drop <namespace:field> [accept-language...] | translate|copy [accept-language...] | reuse|nest <namespace:field> <namespace:field>';
 
 async function localesNamed(tags: string[]) {
   const locales = await translatedLocales();
@@ -99,7 +101,31 @@ async function run(): Promise<void> {
     throw new Error(USAGE);
   }
 
+  const [namespace, field] = target.split(':');
+
   await connect();
+
+  if (field) {
+    const locales = await localesNamed(rest);
+    const { deletedCount: removed } = await Translations.deleteMany({
+      'accept-language': {
+        $in: locales.map((locale) => {
+          return locale.tag;
+        }),
+      },
+      namespace,
+      field,
+    });
+
+    console.log(
+      `Removed ${removed} translation(s) of ${target} (${mongoose.connection.name}).`
+    );
+    return;
+  }
+
+  if (rest.length) {
+    throw new Error(USAGE);
+  }
 
   const { deletedCount } = await Translations.deleteMany({
     namespace: target,

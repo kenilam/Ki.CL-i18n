@@ -10,6 +10,7 @@ make run              # the page on PORT, with this service (`yarn serve`) and t
 make run.server       # the service on I18N_SERVER_PORT
 make words           # this repo's English to KICL_I18N_URL, as the deploy sends it; words.prune a release later
 make translations.translate LANGUAGES="fr ja"          # translate what's missing; copy does the same from TRANSLATIONS_FROM, drop NAMESPACE= removes one
+make translations.drop NAMESPACE=ns FIELD=field LANGUAGES="ru"   # one string's translations, for the next translate or copy to make again
 make translations.reuse FROM=ns:field TO=ns:field     # a string moved to a new key: copy its translations made from the same English; nest rewrites the strings that nest it
 make locales.list     # also locales.add TAG= PROMPT= and locales.remove TAG=
 make typecheck
