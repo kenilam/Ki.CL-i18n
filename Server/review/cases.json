@@ -357,7 +357,24 @@
     "english": "the thread",
     "good": "該對話串",
     "broken": "該執行緒",
-    "fault": "wrong term, was live"
+    "fault": "wrong term, was live",
+    "page": [
+      {
+        "field": "diagram.turn.step_thread",
+        "english": "4 · the thread, now",
+        "translation": "4 · 目前的對話串"
+      },
+      {
+        "field": "diagram.overview.line_mongodb_threads",
+        "english": "threads, jobs",
+        "translation": "對話串、作業"
+      },
+      {
+        "field": "diagram.context.line_brief",
+        "english": "saved on the thread",
+        "translation": "儲存在對話串中"
+      }
+    ]
   },
   {
     "acceptLanguage": "de",
@@ -394,5 +411,111 @@
     "good": "一隻赤狐在冬日光線下，於樺樹下熟睡",
     "broken": "一隻紅霍狐在樺樹下冬日晨光中睡覺",
     "fault": "wrong character, was live"
+  },
+  {
+    "acceptLanguage": "ja",
+    "namespace": "design-docs",
+    "field": "sheet_preset_not_closable_name",
+    "english": "Not closable",
+    "good": "閉じられない",
+    "broken": "閉じる不可",
+    "fault": "unnatural label, was live"
+  },
+  {
+    "acceptLanguage": "ja",
+    "namespace": "music-visualiser",
+    "field": "category_late_night",
+    "english": "Late Night, Neon & After Hours",
+    "good": "レイトナイト・ネオン & アフターアワーズ",
+    "broken": "レイトナイト・ネオン & アフターハウス",
+    "fault": "wrong word, was live"
+  },
+  {
+    "acceptLanguage": "ja",
+    "namespace": "arm",
+    "field": "remote_title_full",
+    "english": "Remote mode: full",
+    "good": "リモートモード：フルリモート",
+    "broken": "リモートモード：満員",
+    "fault": "wrong sense, was live"
+  },
+  {
+    "acceptLanguage": "zh-Hans",
+    "namespace": "arm",
+    "field": "preset_busy_floor",
+    "english": "Busy floor",
+    "good": "繁忙车间",
+    "broken": "繁忙楼层",
+    "fault": "wrong sense, was live",
+    "page": [
+      {
+        "field": "adjust_case_count",
+        "english": "Adjust the case count",
+        "translation": "调整箱子数量"
+      },
+      {
+        "field": "station_belt",
+        "english": "Belt station",
+        "translation": "传送带工位"
+      },
+      {
+        "field": "preset_empty_floor",
+        "english": "Empty floor",
+        "translation": "空车间"
+      }
+    ]
+  },
+  {
+    "acceptLanguage": "zh-Hans",
+    "namespace": "design-docs",
+    "field": "list_preset_basic",
+    "english": "One item under another.",
+    "good": "一个项目位于另一个项目下方。",
+    "broken": "一个项目叠在另一个项目上方。",
+    "fault": "opposite, was live"
+  },
+  {
+    "acceptLanguage": "zh-Hans",
+    "namespace": "music-visualiser",
+    "field": "track.jazzhop.last_call_in_c_minor",
+    "english": "Last Call in C Minor",
+    "good": "C 小调的打烊酒",
+    "broken": "C 小调的最后通牒",
+    "fault": "wrong sense, was live"
+  },
+  {
+    "acceptLanguage": "zh-Hant",
+    "namespace": "arm",
+    "field": "status_under_belt",
+    "english": "under a belt",
+    "good": "位於輸送帶下方",
+    "broken": "位於皮帶下方",
+    "fault": "wrong sense, was live",
+    "page": [
+      {
+        "field": "stats_cases",
+        "english": "Cases",
+        "translation": "箱數"
+      },
+      {
+        "field": "station_remove",
+        "english": "Delete station",
+        "translation": "刪除工作站"
+      },
+      {
+        "field": "log_on_belt",
+        "english": "1 case on the belt",
+        "translation": "輸送帶上有 1 個貨箱"
+      }
+    ]
+  },
+  {
+    "acceptLanguage": "zh-Hant",
+    "namespace": "arm",
+    "field": "move_locked_queued",
+    "english": "Case queued",
+    "good": "貨箱已排隊",
+    "broken": "個案已排隊",
+    "fault": "wrong sense, was live"
   }
 ]

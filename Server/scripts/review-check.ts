@@ -21,6 +21,8 @@ type Case = {
   good: string;
   broken: string;
   fault: string;
+  /** Strings from the same page, shown but not counted, for a word whose sense the page decides. */
+  page?: { field: string; english: string; translation: string }[];
 };
 
 const CASES = JSON.parse(
@@ -51,7 +53,14 @@ async function run(model: string): Promise<boolean> {
           models: [model],
           namespace,
           pairs: new Map(
-            shown.map(({ english, field, shown: translation }) => {
+            [
+              ...cases.flatMap(({ page }) => {
+                return page ?? [];
+              }),
+              ...shown.map(({ english, field, shown: translation }) => {
+                return { english, field, translation };
+              }),
+            ].map(({ english, field, translation }) => {
               return [field, { english, translation }];
             })
           ),
