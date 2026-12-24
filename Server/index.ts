@@ -166,7 +166,7 @@ async function start() {
     });
   });
 
-  // Cloud Scheduler calls this every night, after Gemini's free quota resets.
+  // Cloud Scheduler calls this every night, after Gemini's daily quota resets.
   app.post('/internal/runs/nightly', async (_request, response) => {
     const report = await fill();
 

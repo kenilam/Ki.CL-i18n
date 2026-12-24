@@ -13,7 +13,7 @@ import {
 import { chatOpenAi, isOpenAiTextConfigured } from '@/ai/text/openai.js';
 import type { TextChatOptions } from '@/ai/types.js';
 
-// Large enough for a whole namespace in one request, since free tiers count requests. `design-docs`, the largest, is about 100,000.
+// Large enough for a whole namespace in one request, since the daily quota counts requests. `design-docs`, the largest, is about 100,000.
 const CHUNK_CHARACTERS = 120_000;
 // gpt-4o-mini's most. Gemini and Groq allow 65,536, and Groq adds its reasoning headroom to what it's asked for.
 const OPENAI_MAX_TOKENS = 16_384;

@@ -271,8 +271,8 @@ export async function seed(
 
 /**
  * Translates every string that is new or changed into the locales, through
- * the model chain. It stops quietly at the model quota, since a free tier is
- * expected to run out, and the next run carries on from there.
+ * the model chain. It stops quietly at the model quota, and the next run
+ * carries on from there.
  */
 export async function translate(
   locales: Locale[],
