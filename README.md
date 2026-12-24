@@ -6,6 +6,7 @@ The languages of [ki-cl.com](https://ki-cl.com): a GraphQL subgraph that keeps e
 
 - Keeps the languages the site is translated into, and every string in each of them.
 - Takes each repo's English when that repo deploys, or when it runs `make words` locally. On dev it translates what's new with a model chain (Gemini, then OpenAI, then Groq); production copies dev's translations and never translates itself.
+- Has a second model review each new translation on dev at night. One that scores too low is made again with the reviewer's reason, at most twice, and the best version replaces it, on dev and then in production.
 - Answers `i18nTranslations` in the first live language the visitor's `Accept-Language` asks for, with English only for a string still waiting for its translation, and streams each language's state on `i18nAcceptLanguagesUpdated`.
 - Serves the `i18n` remote: `LanguageSelect`, and a `backend` a page plugs into its own i18next.
 

@@ -32,6 +32,19 @@ export function resolveGeminiTextModels(): string[] {
   ];
 }
 
+/** Another model than the one that translates, so nothing marks its own work. */
+export const DEFAULT_GEMINI_REVIEW_MODELS = [
+  'gemini-3.8-flash',
+  'gemini-3.7-flash',
+] as const;
+
+/** Env override: GEMINI_REVIEW_MODELS. */
+export function resolveGeminiReviewModels(): string[] {
+  const fromList = parseModelList(process.env.GEMINI_REVIEW_MODELS);
+
+  return fromList.length > 0 ? fromList : [...DEFAULT_GEMINI_REVIEW_MODELS];
+}
+
 export function isGeminiTextConfigured(): boolean {
   return Boolean(process.env.GEMINI_API_KEY?.trim());
 }

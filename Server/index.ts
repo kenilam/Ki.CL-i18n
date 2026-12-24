@@ -12,6 +12,7 @@ import * as clientKey from './client-key.js';
 import * as environment from './environment.js';
 import { connect } from './database.js';
 import { precompressed } from './precompressed.js';
+import { review } from './review/index.js';
 import { schema, type Context } from './schema.js';
 import { acceptLanguages } from './language.js';
 import {
@@ -76,6 +77,24 @@ async function fill(only?: string[]): Promise<string[]> {
     console.error('Translations were not filled:', error);
     return [
       `Not filled: ${error instanceof Error ? error.message : String(error)}`,
+    ];
+  } finally {
+    await refresh();
+  }
+}
+
+/** Production has nothing to review: it copies what dev settled on. */
+async function reviewed(): Promise<string[]> {
+  if (TRANSLATIONS_FROM) {
+    return [];
+  }
+
+  try {
+    return await review(await translatedLocales());
+  } catch (error) {
+    console.error('Translations were not reviewed:', error);
+    return [
+      `Not reviewed: ${error instanceof Error ? error.message : String(error)}`,
     ];
   } finally {
     await refresh();
@@ -167,8 +186,9 @@ async function start() {
   });
 
   // Cloud Scheduler calls this every night, after Gemini's daily quota resets.
+  // Dev's review is here and not after a deploy's translating, because the deploy waits for its answer, and Cloud Run gives the service no CPU once it has answered.
   app.post('/internal/runs/nightly', async (_request, response) => {
-    const report = await fill();
+    const report = [...(await fill()), ...(await reviewed())];
 
     console.log(report.join('\n'));
     response.json({ report });

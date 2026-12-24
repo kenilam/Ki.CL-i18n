@@ -8,6 +8,7 @@
  *   npx tsx Server/scripts/translations.ts drop resume:headline [accept-language...]
  *   npx tsx Server/scripts/translations.ts translate [accept-language...]
  *   npx tsx Server/scripts/translations.ts copy [accept-language...]
+ *   npx tsx Server/scripts/translations.ts review [accept-language...]
  *   npx tsx Server/scripts/translations.ts reuse <namespace>:<field> <namespace>:<field>
  *   npx tsx Server/scripts/translations.ts nest <namespace>:<field> <namespace>:<field>
  *
@@ -21,12 +22,13 @@ import mongoose from 'mongoose';
 
 import { connect } from '@/database.js';
 import { Translations } from '@/models.js';
+import { review } from '@/review/index.js';
 import { copy, translate, translatedLocales } from '@/words.js';
 
 import { nest, reuse } from './moved.js';
 
 const USAGE =
-  'Usage: translations.ts drop <namespace> | drop <namespace:field> [accept-language...] | translate|copy [accept-language...] | reuse|nest <namespace:field> <namespace:field>';
+  'Usage: translations.ts drop <namespace> | drop <namespace:field> [accept-language...] | translate|copy|review [accept-language...] | reuse|nest <namespace:field> <namespace:field>';
 
 async function localesNamed(tags: string[]) {
   const locales = await translatedLocales();
@@ -87,6 +89,15 @@ async function run(): Promise<void> {
       (await copy(from.replace(/\/$/, ''), await localesNamed(tags))).join(
         '\n'
       ) || 'Nothing to copy.'
+    );
+    return;
+  }
+
+  if (command === 'review') {
+    await connect();
+    console.log(
+      (await review(await localesNamed(tags))).join('\n') ||
+        'Nothing to review.'
     );
     return;
   }

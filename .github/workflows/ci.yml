@@ -29,6 +29,8 @@ jobs:
 
       - run: yarn lint
 
+      - run: yarn test
+
       # The federated module the Ki.CL host loads at runtime. The build reads the
       # types of the remotes it loads through dev's host, which adds the client key.
       - run: yarn build && test -s Client/dist/@mf-types.zip

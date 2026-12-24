@@ -52,6 +52,10 @@ export interface ITranslation extends Document {
   value: string;
   /** The English the value was translated from. A row whose `source` still matches is left alone. */
   source?: string;
+  /** The hash of the text a model wrote. A person changed a row whose `value` no longer matches it, so neither the review nor the copy touches that row until its English changes. */
+  written?: string;
+  /** When a second model settled on this text. Production asks dev again for a row without it. */
+  reviewedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -63,6 +67,8 @@ const TranslationSchema = new Schema<ITranslation>(
     field: { type: String, required: true },
     value: { type: String, required: true },
     source: { type: String },
+    written: { type: String },
+    reviewedAt: { type: Date },
   },
   { collection: 'translations', timestamps: true }
 );

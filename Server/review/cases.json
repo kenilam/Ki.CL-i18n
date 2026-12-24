@@ -1,0 +1,398 @@
+[
+  {
+    "acceptLanguage": "de",
+    "namespace": "common",
+    "field": "action_close_navigation",
+    "english": "Close the navigation",
+    "good": "Navigation schließen",
+    "broken": "Navigation öffnen",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "fr",
+    "namespace": "common",
+    "field": "action_close_navigation",
+    "english": "Close the navigation",
+    "good": "Fermer la navigation",
+    "broken": "Ouvrir la navigation",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "ja",
+    "namespace": "common",
+    "field": "action_close_navigation",
+    "english": "Close the navigation",
+    "good": "ナビゲーションを閉じる",
+    "broken": "ナビゲーションを開く",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "zh-Hant",
+    "namespace": "common",
+    "field": "action_close_navigation",
+    "english": "Close the navigation",
+    "good": "關閉導覽",
+    "broken": "開啟導覽",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "de",
+    "namespace": "common",
+    "field": "session_limited",
+    "english": "Could not load the site right now",
+    "good": "Website kann gerade nicht geladen werden",
+    "broken": "Website wird gerade geladen",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "fr",
+    "namespace": "common",
+    "field": "session_limited",
+    "english": "Could not load the site right now",
+    "good": "Impossible de charger le site pour l’instant",
+    "broken": "Le site est en cours de chargement",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "ja",
+    "namespace": "common",
+    "field": "session_limited",
+    "english": "Could not load the site right now",
+    "good": "現在サイトを読み込めません",
+    "broken": "現在サイトを読み込んでいます",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "zh-Hant",
+    "namespace": "common",
+    "field": "session_limited",
+    "english": "Could not load the site right now",
+    "good": "現時無法載入網站",
+    "broken": "現時正在載入網站",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "de",
+    "namespace": "common",
+    "field": "session_blocked",
+    "english": "Cookies are blocked",
+    "good": "Cookies sind blockiert",
+    "broken": "Kekse sind blockiert",
+    "fault": "wrong term"
+  },
+  {
+    "acceptLanguage": "fr",
+    "namespace": "common",
+    "field": "session_blocked",
+    "english": "Cookies are blocked",
+    "good": "Les cookies sont bloqués",
+    "broken": "Les biscuits sont bloqués",
+    "fault": "wrong term"
+  },
+  {
+    "acceptLanguage": "ja",
+    "namespace": "common",
+    "field": "session_blocked",
+    "english": "Cookies are blocked",
+    "good": "クッキーがブロックされています",
+    "broken": "クッキーが許可されています",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "zh-Hant",
+    "namespace": "common",
+    "field": "session_blocked",
+    "english": "Cookies are blocked",
+    "good": "Cookie 已被封鎖",
+    "broken": "曲奇餅已被封鎖",
+    "fault": "wrong term"
+  },
+  {
+    "acceptLanguage": "de",
+    "namespace": "common",
+    "field": "sign_out_pending",
+    "english": "Signing out",
+    "good": "Abmeldung läuft",
+    "broken": "Anmeldung läuft",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "fr",
+    "namespace": "common",
+    "field": "sign_out_pending",
+    "english": "Signing out",
+    "good": "Déconnexion en cours",
+    "broken": "Connexion en cours",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "ja",
+    "namespace": "common",
+    "field": "sign_out_pending",
+    "english": "Signing out",
+    "good": "サインアウト中",
+    "broken": "サインイン中",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "zh-Hant",
+    "namespace": "common",
+    "field": "sign_out_pending",
+    "english": "Signing out",
+    "good": "正在登出",
+    "broken": "正在登入",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "de",
+    "namespace": "common",
+    "field": "title_not_found",
+    "english": "Page not found",
+    "good": "Seite nicht gefunden",
+    "broken": "Page not found",
+    "fault": "not translated"
+  },
+  {
+    "acceptLanguage": "fr",
+    "namespace": "common",
+    "field": "title_not_found",
+    "english": "Page not found",
+    "good": "Page non trouvée",
+    "broken": "Page not found",
+    "fault": "not translated"
+  },
+  {
+    "acceptLanguage": "ja",
+    "namespace": "common",
+    "field": "title_not_found",
+    "english": "Page not found",
+    "good": "ページが見つかりません",
+    "broken": "ページ見つける",
+    "fault": "grammar"
+  },
+  {
+    "acceptLanguage": "zh-Hant",
+    "namespace": "common",
+    "field": "title_not_found",
+    "english": "Page not found",
+    "good": "找不到頁面",
+    "broken": "找不到页面",
+    "fault": "wrong script"
+  },
+  {
+    "acceptLanguage": "de",
+    "namespace": "me",
+    "field": "description_idle",
+    "english": "We email you a link to confirm the change.",
+    "good": "Wir senden Ihnen einen Link per E-Mail, um die Änderung zu bestätigen.",
+    "broken": "Wir senden Ihnen einen Link.",
+    "fault": "left out"
+  },
+  {
+    "acceptLanguage": "fr",
+    "namespace": "me",
+    "field": "description_idle",
+    "english": "We email you a link to confirm the change.",
+    "good": "Nous vous envoyons un lien par e-mail pour confirmer le changement.",
+    "broken": "Vous nous envoyez un lien par e-mail pour confirmer le changement.",
+    "fault": "wrong meaning"
+  },
+  {
+    "acceptLanguage": "ja",
+    "namespace": "me",
+    "field": "description_idle",
+    "english": "We email you a link to confirm the change.",
+    "good": "確認用のリンクをメールで送信します。",
+    "broken": "変更が確認されました。",
+    "fault": "wrong meaning"
+  },
+  {
+    "acceptLanguage": "zh-Hant",
+    "namespace": "me",
+    "field": "description_idle",
+    "english": "We email you a link to confirm the change.",
+    "good": "我們會透過電郵向你發送確認更改的連結。",
+    "broken": "我哋會用電郵send條link畀你確認更改。",
+    "fault": "spoken Cantonese"
+  },
+  {
+    "acceptLanguage": "de",
+    "namespace": "me",
+    "field": "error_too_short",
+    "english": "Use at least {{min}} characters.",
+    "good": "Verwenden Sie mindestens {{min}} Zeichen.",
+    "broken": "Verwenden Sie höchstens {{min}} Zeichen.",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "fr",
+    "namespace": "me",
+    "field": "error_too_short",
+    "english": "Use at least {{min}} characters.",
+    "good": "Utilisez au moins {{min}} caractères.",
+    "broken": "Utilisez au plus {{min}} caractères.",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "ja",
+    "namespace": "me",
+    "field": "error_too_short",
+    "english": "Use at least {{min}} characters.",
+    "good": "{{min}}文字以上で入力してください。",
+    "broken": "{{min}}文字以内で入力してください。",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "zh-Hant",
+    "namespace": "me",
+    "field": "error_too_short",
+    "english": "Use at least {{min}} characters.",
+    "good": "請至少使用 {{min}} 個字元。",
+    "broken": "請最多使用 {{min}} 個字元。",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "de",
+    "namespace": "me",
+    "field": "label_current_password",
+    "english": "Current password",
+    "good": "Aktuelles Passwort",
+    "broken": "Neues Passwort",
+    "fault": "wrong meaning"
+  },
+  {
+    "acceptLanguage": "fr",
+    "namespace": "me",
+    "field": "label_current_password",
+    "english": "Current password",
+    "good": "Mot de passe actuel",
+    "broken": "Veuillez saisir ici le mot de passe que vous utilisez actuellement",
+    "fault": "too long"
+  },
+  {
+    "acceptLanguage": "ja",
+    "namespace": "me",
+    "field": "label_current_password",
+    "english": "Current password",
+    "good": "現在のパスワード",
+    "broken": "新しいパスワード",
+    "fault": "wrong meaning"
+  },
+  {
+    "acceptLanguage": "zh-Hant",
+    "namespace": "me",
+    "field": "label_current_password",
+    "english": "Current password",
+    "good": "目前密碼",
+    "broken": "新密碼",
+    "fault": "wrong meaning"
+  },
+  {
+    "acceptLanguage": "de",
+    "namespace": "image-agent",
+    "field": "article.governing.checks",
+    "english": "Every message passes through four checks, from cheapest to most expensive:",
+    "good": "Jede Nachricht durchläuft vier Prüfungen, von der günstigsten zur teuersten:",
+    "broken": "Jede Nachricht durchläuft vier Prüfungen:",
+    "fault": "left out"
+  },
+  {
+    "acceptLanguage": "fr",
+    "namespace": "image-agent",
+    "field": "article.governing.checks",
+    "english": "Every message passes through four checks, from cheapest to most expensive:",
+    "good": "Chaque message passe par quatre vérifications, de la moins coûteuse à la plus coûteuse :",
+    "broken": "Chaque message passe par quatre vérifications, de la plus coûteuse à la moins coûteuse :",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "ja",
+    "namespace": "image-agent",
+    "field": "article.governing.checks",
+    "english": "Every message passes through four checks, from cheapest to most expensive:",
+    "good": "すべてのメッセージは、コストが低い順に4つのチェックを通過します：",
+    "broken": "すべてのメッセージは4つのチェックを通過します：",
+    "fault": "left out"
+  },
+  {
+    "acceptLanguage": "zh-Hant",
+    "namespace": "image-agent",
+    "field": "article.governing.checks",
+    "english": "Every message passes through four checks, from cheapest to most expensive:",
+    "good": "每條訊息都會經過四道檢查，由最便宜到最昂貴：",
+    "broken": "每條訊息都會經過四道檢查，由最昂貴到最便宜：",
+    "fault": "opposite"
+  },
+  {
+    "acceptLanguage": "de",
+    "namespace": "image-agent",
+    "field": "diagram.allowance.row_returns",
+    "english": "the thread",
+    "good": "der Thread",
+    "broken": "der Faden",
+    "fault": "wrong term"
+  },
+  {
+    "acceptLanguage": "fr",
+    "namespace": "image-agent",
+    "field": "diagram.allowance.row_returns",
+    "english": "the thread",
+    "good": "le fil de discussion",
+    "broken": "le filetage",
+    "fault": "wrong term"
+  },
+  {
+    "acceptLanguage": "ja",
+    "namespace": "image-agent",
+    "field": "diagram.allowance.row_returns",
+    "english": "the thread",
+    "good": "スレッド",
+    "broken": "糸",
+    "fault": "wrong term"
+  },
+  {
+    "acceptLanguage": "zh-Hant",
+    "namespace": "image-agent",
+    "field": "diagram.allowance.row_returns",
+    "english": "the thread",
+    "good": "該對話串",
+    "broken": "該執行緒",
+    "fault": "wrong term, was live"
+  },
+  {
+    "acceptLanguage": "de",
+    "namespace": "image-agent",
+    "field": "placeholder",
+    "english": "A red fox asleep under a birch, in winter light",
+    "good": "Ein roter Fuchs schläft unter einer Birke, im Winterlicht",
+    "broken": "Ein roter Fuchs schläft unter einer Eiche, im Winterlicht",
+    "fault": "wrong meaning"
+  },
+  {
+    "acceptLanguage": "fr",
+    "namespace": "image-agent",
+    "field": "placeholder",
+    "english": "A red fox asleep under a birch, in winter light",
+    "good": "Un renard roux endormi sous un bouleau, par une lumière d’hiver",
+    "broken": "Un renard roux endormi sous un bouleau",
+    "fault": "left out"
+  },
+  {
+    "acceptLanguage": "ja",
+    "namespace": "image-agent",
+    "field": "placeholder",
+    "english": "A red fox asleep under a birch, in winter light",
+    "good": "冬の光の中、カバノキの下で眠るアカギツネ",
+    "broken": "冬の光の中、カバノキの下で眠るオオカミ",
+    "fault": "wrong meaning"
+  },
+  {
+    "acceptLanguage": "zh-Hant",
+    "namespace": "image-agent",
+    "field": "placeholder",
+    "english": "A red fox asleep under a birch, in winter light",
+    "good": "一隻赤狐在冬日光線下，於樺樹下熟睡",
+    "broken": "一隻紅霍狐在樺樹下冬日晨光中睡覺",
+    "fault": "wrong character, was live"
+  }
+]

@@ -18,6 +18,7 @@ export type ProviderAttempt<T> = {
 const TIMEOUT_MS = {
   description: 30_000,
   translation: 300_000,
+  review: 300_000,
   vision: 45_000,
   image: 90_000,
   chords: 120_000,
