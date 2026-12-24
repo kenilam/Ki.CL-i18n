@@ -1,22 +1,9 @@
-import { runProviderFailover } from '@/ai/failover.js';
+import { askForJson } from '@/ai/ask-for-json.js';
 import { ProviderLimitError } from '@/ai/provider-limit-error.js';
-import {
-  chatGemini,
-  isGeminiTextConfigured,
-  resolveGeminiTextModels,
-} from '@/ai/text/gemini.js';
-import {
-  chatGroq,
-  isGroqTextConfigured,
-  resolveGroqTextModel,
-} from '@/ai/text/groq.js';
-import { chatOpenAi, isOpenAiTextConfigured } from '@/ai/text/openai.js';
-import type { TextChatOptions } from '@/ai/types.js';
+import { resolveGeminiTextModels } from '@/ai/text/gemini.js';
 
 // Large enough for a whole namespace in one request, since the daily quota counts requests. `design-docs`, the largest, is about 100,000.
 const CHUNK_CHARACTERS = 120_000;
-// gpt-4o-mini's most. Gemini and Groq allow 65,536, and Groq adds its reasoning headroom to what it's asked for.
-const OPENAI_MAX_TOKENS = 16_384;
 
 const RATE_LIMIT_WAIT_MS = 60_000;
 const RATE_LIMIT_WAITS = 3;
@@ -63,60 +50,18 @@ function tokens(text: string, plural: boolean): string {
     .join(' ');
 }
 
-function parse(reply: string): Record<string, unknown> {
-  const json = reply.replace(/^```(?:json)?\s*|\s*```$/g, '');
-  const parsed: unknown = JSON.parse(json);
-
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    throw new Error('The model did not answer with a JSON object.');
-  }
-
-  return parsed as Record<string, unknown>;
-}
-
 async function ask(
   acceptLanguage: string,
   namespace: string,
   strings: Record<string, string>,
   prompt?: string
 ): Promise<Record<string, unknown>> {
-  const options: TextChatOptions = {
+  return askForJson({
+    kind: 'translation',
+    models: resolveGeminiTextModels(),
     system: system(acceptLanguage, namespace, prompt),
     user: JSON.stringify(strings, null, 2),
-    maxTokens: 60_000,
-    temperature: 0.2,
-  };
-
-  const reply = await runProviderFailover(
-    [
-      ...resolveGeminiTextModels().map((model) => {
-        return {
-          name: `gemini:${model}`,
-          isConfigured: isGeminiTextConfigured,
-          run: () => {
-            return chatGemini({ ...options, model });
-          },
-        };
-      }),
-      {
-        name: 'openai:gpt-4o-mini',
-        isConfigured: isOpenAiTextConfigured,
-        run: () => {
-          return chatOpenAi({ ...options, maxTokens: OPENAI_MAX_TOKENS });
-        },
-      },
-      {
-        name: `groq:${resolveGroqTextModel()}`,
-        isConfigured: isGroqTextConfigured,
-        run: () => {
-          return chatGroq(options);
-        },
-      },
-    ],
-    'translation'
-  );
-
-  return parse(reply);
+  });
 }
 
 function check(

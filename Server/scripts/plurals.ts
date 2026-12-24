@@ -1,5 +1,6 @@
 import { SOURCE } from '@/language.js';
 import { Translations } from '@/models.js';
+import { updateTo } from '@/review/written.js';
 import * as words from '@/words.js';
 
 const FORM = /^(.+)_(zero|one|two|few|many|other)$/;
@@ -62,7 +63,7 @@ export async function reuse({
       namespace: from.namespace,
       field: { $regex: `^${fromBase}_(zero|one|two|few|many|other)$` },
     },
-    'accept-language field value source'
+    'accept-language field value source written reviewedAt'
   ).lean();
   const matching = rows.filter((row) => {
     return (
@@ -82,13 +83,11 @@ export async function reuse({
               namespace: to.namespace,
               field,
             },
-            update: {
-              $set: {
-                value: row.value,
-                source: words.wanted(english, row['accept-language']).get(field)
-                  ?.source,
-              },
-            },
+            update: updateTo({
+              ...row,
+              source: words.wanted(english, row['accept-language']).get(field)
+                ?.source,
+            }),
             upsert: true,
           },
         };

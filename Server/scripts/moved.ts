@@ -1,5 +1,6 @@
 import { SOURCE } from '@/language.js';
 import { Translations } from '@/models.js';
+import { hashOf, isModels, updateTo } from '@/review/written.js';
 import * as words from '@/words.js';
 
 import * as plurals from './plurals.js';
@@ -52,7 +53,7 @@ export async function reuse(from: string, to: string): Promise<string> {
       ...keyOf(from),
       source: english.value,
     },
-    'accept-language value source'
+    'accept-language value source written reviewedAt'
   ).lean();
 
   if (rows.length) {
@@ -61,7 +62,7 @@ export async function reuse(from: string, to: string): Promise<string> {
         return {
           updateOne: {
             filter: { 'accept-language': row['accept-language'], ...target },
-            update: { $set: { value: row.value, source: row.source } },
+            update: updateTo(row),
             upsert: true,
           },
         };
@@ -86,18 +87,21 @@ export async function nest(from: string, to: string): Promise<string> {
   const after = `$t(${to})`;
   const rows = await Translations.find(
     { value: { $regex: before.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') } },
-    'value source'
+    'value source written'
   ).lean();
 
   if (rows.length) {
     await Translations.bulkWrite(
       rows.map((row) => {
+        const value = row.value.replaceAll(before, after);
+
         return {
           updateOne: {
             filter: { _id: row._id },
             update: {
               $set: {
-                value: row.value.replaceAll(before, after),
+                value,
+                ...(isModels(row) && { written: hashOf(value) }),
                 ...(row.source && {
                   source: row.source.replaceAll(before, after),
                 }),

@@ -1,6 +1,8 @@
 import * as environment from './environment.js';
 import { SOURCE } from './language.js';
 import { Locales, TranslationRuns, Translations } from './models.js';
+import { waitingIn } from './review/waiting.js';
+import { hashOf, isModels, updateTo } from './review/written.js';
 import { translateWithModel } from './translate-with-model.js';
 
 type Locale = { tag: string; prompt?: string };
@@ -13,6 +15,8 @@ type Row = {
   value: string;
   source: string;
 };
+/** A translation as dev answers it: `settled` once it's reviewed, or a person wrote it. */
+type Answer = Row & { written?: string; reviewed?: boolean; settled?: boolean };
 type Branch = { [key: string]: unknown };
 
 const PLURAL = /^(.+)_(zero|one|two|few|many|other)$/;
@@ -319,9 +323,11 @@ export async function translate(
                     namespace,
                     field,
                   },
-                  update: {
-                    $set: { value, source: fields.get(field)?.source },
-                  },
+                  update: updateTo({
+                    value,
+                    source: fields.get(field)?.source,
+                    written: hashOf(value),
+                  }),
                   upsert: true,
                 },
               };
@@ -352,7 +358,7 @@ export async function translate(
 /** The stored translations made from exactly the English asked for. Dev answers production with these. */
 export async function translationsFor(
   asked: Omit<Row, 'value'>[]
-): Promise<Row[]> {
+): Promise<Answer[]> {
   const groups = new Map<string, Omit<Row, 'value'>[]>();
 
   for (const row of asked) {
@@ -374,7 +380,7 @@ export async function translationsFor(
             }),
           },
         },
-        'field value source'
+        'field value source written reviewedAt'
       ).lean();
       const sources = new Map(
         rows.map(({ field, source }) => {
@@ -395,6 +401,9 @@ export async function translationsFor(
             field: row.field,
             value: row.value,
             source: row.source as string,
+            written: row.written,
+            reviewed: row.reviewedAt !== undefined,
+            settled: row.reviewedAt !== undefined || !isModels(row),
           };
         });
     })
@@ -428,7 +437,8 @@ async function invoke(url: string, body: unknown): Promise<unknown> {
 /**
  * Production never translates. It asks dev's service for the translations of
  * exactly the English it has, one language at a time, and writes the ones that
- * still match.
+ * still match. It takes a translation before its review, so readers don't wait
+ * for one, and asks for it again until dev has settled on it.
  */
 export async function copy(
   from: string,
@@ -439,17 +449,44 @@ export async function copy(
   const report: string[] = [];
 
   for (const { tag: acceptLanguage } of locales) {
-    const asked: Omit<Row, 'value'>[] = [];
+    const missing: Omit<Row, 'value'>[] = [];
+    const current = new Map<string, string>();
 
     for (const [namespace, english] of namespaces) {
-      for (const [field, { source }] of await staleOf(
-        acceptLanguage,
-        namespace,
-        english
-      )) {
-        asked.push({ acceptLanguage, namespace, field, source });
+      const stale = await staleOf(acceptLanguage, namespace, english);
+
+      for (const [field, { source }] of wanted(english, acceptLanguage)) {
+        current.set(`${namespace}:${field}`, source);
+
+        if (stale.has(field)) {
+          missing.push({ acceptLanguage, namespace, field, source });
+        }
       }
     }
+
+    const waiting = new Map(
+      (await waitingIn(acceptLanguage, only)).flatMap(
+        ({ namespace, field, value, source }) => {
+          const key = `${namespace}:${field}`;
+
+          return source !== undefined && current.get(key) === source
+            ? [
+                [
+                  key,
+                  { acceptLanguage, namespace, field, source, value },
+                ] as const,
+              ]
+            : [];
+        }
+      )
+    );
+
+    const asked = [
+      ...missing,
+      ...[...waiting.values()].map(({ value: _value, ...row }) => {
+        return row;
+      }),
+    ];
 
     if (!asked.length) {
       continue;
@@ -457,36 +494,52 @@ export async function copy(
 
     const answer = (await invoke(`${from}/internal/translations`, {
       asked,
-    })) as { rows?: Row[] };
-    const current = new Set(
-      asked.map(({ namespace, field, source }) => {
-        return `${namespace}:${field}:${source}`;
-      })
-    );
+    })) as { rows?: Answer[] };
     const rows = (answer.rows ?? []).filter((row) => {
+      const key = `${row.namespace}:${row.field}`;
+
       return (
         row.acceptLanguage === acceptLanguage &&
-        current.has(`${row.namespace}:${row.field}:${row.source}`) &&
-        !SITE_ADDRESS.test(row.value)
+        current.get(key) === row.source &&
+        !SITE_ADDRESS.test(row.value) &&
+        (!waiting.has(key) || row.settled === true)
       );
     });
 
     if (rows.length) {
       await Translations.bulkWrite(
-        rows.map(({ namespace, field, value, source }) => {
+        rows.map(({ namespace, field, value, source, written, reviewed }) => {
+          const held = waiting.get(`${namespace}:${field}`);
+
           return {
             updateOne: {
-              filter: { 'accept-language': acceptLanguage, namespace, field },
-              update: { $set: { value, source } },
-              upsert: true,
+              filter: {
+                'accept-language': acceptLanguage,
+                namespace,
+                field,
+                // A fix made by hand since it was read stays.
+                ...(held && { value: held.value }),
+              },
+              update: updateTo({
+                value,
+                source,
+                written,
+                reviewedAt: reviewed ? new Date() : undefined,
+              }),
+              upsert: !held,
             },
           };
         })
       );
     }
 
+    const reviewed = rows.filter(({ namespace, field }) => {
+      return waiting.has(`${namespace}:${field}`);
+    }).length;
+    const copied = rows.length - reviewed;
+
     report.push(
-      `${acceptLanguage}: ${rows.length} copied, ${asked.length - rows.length} not ready on dev`
+      `${acceptLanguage}: ${copied} copied, ${missing.length - copied} not ready on dev, ${reviewed} settled by dev's review, ${waiting.size - reviewed} still waiting for it`
     );
   }
 

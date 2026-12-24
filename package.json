@@ -19,7 +19,9 @@
     "development": "yarn workspace client run dev",
     "lint": "oxlint",
     "locales": "tsx --tsconfig Server/tsconfig.json Server/scripts/locales.ts",
+    "review:check": "tsx --tsconfig Server/tsconfig.json Server/scripts/review-check.ts",
     "serve": "tsx --tsconfig Server/tsconfig.json Server/index.ts",
+    "test": "tsx --tsconfig Server/tsconfig.json --test 'Server/**/*.test.ts'",
     "translations": "tsx --tsconfig Server/tsconfig.json Server/scripts/translations.ts",
     "typecheck": "yarn workspace client run typecheck && yarn workspace server run typecheck"
   },

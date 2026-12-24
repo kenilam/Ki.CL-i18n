@@ -63,6 +63,17 @@ translations.translate:
 translations.copy:
 	@yarn run translations copy $$LANGUAGES
 
+# What the nightly run does on dev: a second model scores what the first one wrote and has the bad ones made again.
+translations.review:
+	@yarn run translations review $$LANGUAGES
+
+# Whether the reviewer can be trusted, on translations known to be good and bad. MODELS tries others than the ones in use.
+review.check:
+	@yarn run review:check $$MODELS
+
+test:
+	@yarn run test
+
 # A string moved to a new key: its translations go with it where its English is the same.
 #   make translations.reuse FROM=<namespace>:<field> TO=<namespace>:<field>
 translations.reuse:
