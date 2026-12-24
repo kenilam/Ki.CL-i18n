@@ -2,7 +2,7 @@ import { askForJson } from '@/ai/ask-for-json.js';
 import { ProviderLimitError } from '@/ai/provider-limit-error.js';
 
 /** The lowest score a translation passes with, out of 10. */
-export const PASS = 8;
+export const PASS = 9;
 
 export type Pair = { english: string; translation: string };
 export type Verdict = { score: number; reason: string };
@@ -21,10 +21,12 @@ function system(
     `You get a JSON object of the "${namespace}" namespace: field names, each with its English and its translation. A field's name says where the string appears, for example action_ is a button, label_ a form label and error_ an error message.`,
     'Answer with one JSON object with exactly the same field names, and nothing else. Each value is {"score": a whole number from 1 to 10, "reason": what is wrong and how to fix it, in one English sentence, or "" when nothing is}.',
     'Score 9 or 10 when a native speaker would accept it as it is, even if you would word it differently.',
-    'Score 8 when only the style could be better.',
+    'Score 8 when only the style of a sentence could be better.',
     'Score 5 to 7 for a wrong term for the context, a missing detail, a grammar mistake, a wrong character, or a label much longer than its English.',
     'Score 1 to 4 when it says something else than the English, leaves out part of it, is not translated, or is in another language, script or a spoken register.',
     'Judge the meaning first: compare each negation, direction, number and action with the English.',
+    'Read every string before you score one. Together they are a page, and the page and the field names say which sense of an English word is meant: on a page about a warehouse, "case" is a box and not a lawsuit. For every noun, ask which sense the page means, and give 5 or less to a translation with another sense, even where the word alone could be translated that way. When most of the page translates a term one way, a string that uses another word for the same thing scores 7 or less.',
+    'A label, button or title has to be what an interface in that language says. One that sounds unnatural or reads as a word-for-word fragment scores 7 or less, even when its meaning is clear.',
     'Names of products, people and code stay in English, and so do {{name}} placeholders, $t(key) references, `code`, links and tags. A field ending in _zero, _one, _two, _few, _many or _other is one plural form.',
     prompt && `The translator was also told: ${prompt}`,
   ]
