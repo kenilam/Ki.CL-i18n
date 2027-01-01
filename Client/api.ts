@@ -73,7 +73,7 @@ const live = async ({ keys, cookie = '' }: { keys: Keys; cookie?: string }) => {
 
   try {
     const { payload } = await jwtVerify(token, keys, {
-      algorithms: ['EdDSA'],
+      algorithms: ['ES384'],
       typ: 'at+jwt',
       requiredClaims: ['sub', 'iat', 'exp'],
     });
